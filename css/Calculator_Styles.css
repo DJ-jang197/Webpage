@@ -1,0 +1,136 @@
+/* Calculator page styles, including fixed key sizes and accent hover. */
+/* Keep the hidden attribute from being overridden if display utilities are added later. */
+[hidden] {
+    display: none !important;
+}
+body {
+    background-color: #FFEE8C;
+    /* background color */
+}
+
+header {
+    font-family: 'Times New Roman', serif;
+    /* font & color of "Calculator" */
+    text-align: center;
+    font-size: 0.9rem;
+    color: #513B20;
+}
+
+table {
+    text-align: center;
+    /* aligning the entire table */
+    margin-left: auto;
+    margin-right: auto;
+    vertical-align: bottom;
+}
+
+button.number {
+    font-weight: 500;
+    width: 70px;
+    /* fixed dimensions of button. Same with button.extra */
+    height: 70px;
+}
+
+button.extra {
+    width: 70px;
+    height: 70px;
+    font-weight: 600;
+}
+
+button.enter {
+    font-weight: 800;
+    padding: 1.5rem 2.0rem;
+    height: 70px;
+}
+
+button
+
+/* general button design */
+    {
+    border: 3px solid;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    text-align: center;
+
+    background-color: #F2F6FB;
+    /* original colors */
+    border-color: #513B20;
+}
+
+#ok
+
+/* the emoji */
+    {
+    font-size: 40px;
+    text-align: center;
+}
+
+/* Accent hover for every calculator key, matching the portfolio controls. */
+button:hover,
+button.enter:hover {
+    border-color: #B43B09;
+    color: #B43B09;
+    background-color: #F2F6FB;
+}
+
+/* Back link uses the same accent hover as the rest of the site. */
+.calc-back {
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.calc-back a {
+    color: #513B20;
+    text-decoration: none;
+}
+
+.calc-back a:hover,
+.calc-back a:focus-visible {
+    color: #B43B09;
+}
+
+button:focus-visible,
+.calc-back a:focus-visible {
+    outline: 2px solid #B43B09;
+    outline-offset: 2px;
+}
+
+/* Dark-mode accent for the calculator page when the system or saved theme is dark. */
+@media (prefers-color-scheme: dark) {
+    button:hover,
+    button.enter:hover,
+    button:focus-visible {
+        border-color: #FB923C;
+        color: #FB923C;
+        outline-color: #FB923C;
+    }
+
+    .calc-back a:hover,
+    .calc-back a:focus-visible {
+        color: #FB923C;
+        outline-color: #FB923C;
+    }
+}
+
+.box
+
+/* answer and equation boxes  */
+    {
+    width: auto;
+    /* expandable box */
+    height: 50px;
+    /* Internet helped me fix dimensions */
+    background-color: #F2F6FB;
+    border: 2px solid;
+    font-size: 20px;
+    text-align: center;
+    padding: 10px;
+    /* ChatGPT taught me exactly what padding was */
+}
+
+#bonus {
+    /* secret */
+    text-align: center;
+    font-weight: 100;
+}

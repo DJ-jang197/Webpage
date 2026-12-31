@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<!-- Daniel Jang portfolio: one-page site with theme, photo captions, and project deck. -->
+<html lang="en" class="scroll-smooth scroll-pt-16 sm:scroll-pt-20">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Daniel Jang — Portfolio</title>
+  <!-- Apply the saved theme before paint so the page does not flash the wrong colors. -->
   <script>
     (function () {
       try {
@@ -11,9 +13,13 @@
           document.documentElement.classList.add('dark');
         }
       } catch (e) {}
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('hero-lock');
+      }
     })();
   </script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Palette, type, and class-based dark mode for the Tailwind CDN build. -->
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -43,18 +49,21 @@
           },
           fontFamily: {
             display: ['"Space Grotesk"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Space Grotesk"', 'sans-serif'],
           },
         },
       },
     };
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
+    /* The hidden attribute must win over utility display classes such as flex. */
+    [hidden] {
+      display: none !important;
+    }
+    /* Keep Material Symbols from shifting layout while the icon font loads. */
     .material-symbols-outlined {
       display: inline-block;
       width: 1em;
@@ -66,99 +75,299 @@
       direction: ltr;
       vertical-align: middle;
     }
+    /* Scroll panels stay visible until JS opts into enter/exit motion. */
+    .scroll-panel {
+      opacity: 1;
+      transform: none;
+    }
+    .scroll-ready .scroll-panel {
+      opacity: 0;
+      transform: translateY(2.5rem);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .scroll-ready .scroll-panel.is-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .scroll-ready .scroll-panel.is-out-up {
+      opacity: 0;
+      transform: translateY(-1.75rem);
+    }
+    .scroll-ready .scroll-panel.is-out-down {
+      opacity: 0;
+      transform: translateY(2.5rem);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-ready .scroll-panel,
+      .scroll-ready .scroll-panel.is-in,
+      .scroll-ready .scroll-panel.is-out-up,
+      .scroll-ready .scroll-panel.is-out-down {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
+    /* Shared accent hover and keyboard focus for links and buttons in both themes. */
+    a, button, [role="button"] {
+      transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
+      outline: 2px solid #B43B09;
+      outline-offset: 2px;
+    }
+    .dark a:focus-visible, .dark button:focus-visible, .dark [role="button"]:focus-visible {
+      outline-color: #FB923C;
+    }
+    /* Photo frames clip the rounded corners and hold the hover caption. */
+    .photo-frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: 0.375rem;
+      outline: none;
+    }
+    .photo-frame:focus-visible {
+      outline: 2px solid #B43B09;
+      outline-offset: 2px;
+    }
+    .dark .photo-frame:focus-visible {
+      outline-color: #FB923C;
+    }
+    /* Caption sits on the photo with a translucent bar; hidden until hover or focus. */
+    .photo-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      margin: 0;
+      padding: 0.4rem 0.45rem 0.45rem;
+      background: rgba(11, 14, 20, 0.48);
+      color: #F5F7FA;
+      font-size: 0.625rem;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+      opacity: 0;
+      transform: translateY(0.45rem);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      pointer-events: none;
+    }
+    @media (min-width: 640px) {
+      .photo-caption {
+        padding: 0.55rem 0.7rem 0.6rem;
+        font-size: 0.75rem;
+      }
+    }
+    .photo-frame:hover .photo-caption,
+    .photo-frame:focus .photo-caption,
+    .photo-frame.is-caption .photo-caption {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .photo-caption {
+        transform: none;
+        transition: none;
+      }
+    }
+    /* One typeface for the whole page, including labels that used to be monospace. */
+    html, body, code, kbd, samp, pre {
+      font-family: "Space Grotesk", sans-serif;
+    }
+    /* Hero name starts as DJ; the hidden letters expand sideways on scroll. */
+    .hero-name {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+      font-size: var(--hero-intro-size, clamp(4.5rem, 12vw, 9rem));
+      line-height: 0.95;
+      transition: font-size 0.6s ease, line-height 0.6s ease;
+    }
+    /* As soon as the user scrolls, the name settles at the original heading size. */
+    .hero-name.is-shrunk {
+      font-size: 3rem;
+      line-height: 1.25;
+    }
+    @media (min-width: 768px) {
+      .hero-name.is-shrunk {
+        font-size: 3.75rem;
+      }
+    }
+    .hero-name-accent {
+      color: #B43B09;
+    }
+    .dark .hero-name-accent {
+      color: #FB923C;
+    }
+    .hero-name-rest {
+      display: inline-block;
+      overflow: hidden;
+      max-width: 0;
+      opacity: 0;
+      transition: max-width 0.7s ease, opacity 0.45s ease;
+    }
+    .hero-name.is-open .hero-name-rest {
+      max-width: var(--hero-rest-width, 8em);
+      opacity: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-name,
+      .hero-name.is-shrunk {
+        font-size: 3rem;
+        line-height: 1.25;
+        transition: none;
+      }
+      .hero-name-rest {
+        max-width: none;
+        opacity: 1;
+        transition: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) and (min-width: 768px) {
+      .hero-name,
+      .hero-name.is-shrunk {
+        font-size: 3.75rem;
+      }
+    }
+    /* Hold the page still until the name has shrunk, expanded, and the rest of home can appear. */
+    html.hero-lock,
+    html.hero-lock body {
+      overflow: hidden;
+    }
+    .hero-after {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2rem;
+      opacity: 0;
+      transform: translateY(0.75rem);
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    html.hero-ready .hero-after,
+    html:not(.hero-lock) .hero-after {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-after {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+        transition: none;
+      }
+    }
+    /* Faint headphone field sits above the page but ignores clicks and stays under the header. */
+    #headphone-field {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
   </style>
 </head>
 <body class="bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink font-sans antialiased overflow-x-hidden selection:bg-accent selection:text-on-accent dark:selection:bg-dark-accent dark:selection:text-dark-on-accent transition-colors duration-200">
+  <!-- Cursor-spawned headphones drift across the page without catching pointer events. -->
+  <canvas id="headphone-field" aria-hidden="true"></canvas>
   <div class="min-h-screen flex flex-col">
 
+    <!-- Sticky header: brand, section links, social links, menu, and theme toggle. -->
     <header class="w-full bg-canvas/90 dark:bg-dark-canvas/90 backdrop-blur-sm sticky top-0 z-20">
       <div class="max-w-3xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
-        <a href="#home" class="font-display font-bold text-base tracking-tight text-ink dark:text-dark-ink hover:text-accent dark:hover:text-dark-accent transition-colors">
+        <a href="#home" class="shrink-0 whitespace-nowrap font-display font-bold text-base tracking-tight text-ink dark:text-dark-ink hover:text-accent dark:hover:text-dark-accent">
           Daniel Jang
         </a>
 
-        <nav aria-label="Primary" class="hidden md:flex items-center gap-7">
-          <a href="#home" class="text-sm font-medium text-ink dark:text-dark-ink hover:text-accent dark:hover:text-dark-accent transition-colors">Home</a>
-          <a href="#about" class="text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">About</a>
-          <a href="#experience" class="text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">Experience</a>
-          <a href="#projects" class="text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">Projects</a>
-          <a href="#contact" class="text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">Contact</a>
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-4 lg:gap-5">
+          <a href="#home" class="text-sm font-medium text-ink dark:text-dark-ink hover:text-accent dark:hover:text-dark-accent">Home</a>
+          <a href="#about" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">About</a>
+          <a href="#experience" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">Experience</a>
+          <a href="#projects" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">Projects</a>
+          <a href="#contact" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">Contact</a>
         </nav>
 
-        <div class="flex items-center gap-3 sm:gap-4">
-          <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="hidden sm:inline text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">GitHub</a>
-          <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="hidden sm:inline text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">LinkedIn</a>
-          <button id="nav-menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-md text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink hover:bg-secondary-soft dark:hover:bg-dark-secondary transition-colors">
+        <div class="flex items-center gap-3">
+          <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="hidden sm:inline text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">GitHub</a>
+          <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="hidden sm:inline text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">LinkedIn</a>
+          <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noreferrer" class="hidden lg:inline text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">Instagram</a>
+          <button id="nav-menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-md text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent hover:bg-secondary-soft dark:hover:bg-dark-secondary">
             <span id="nav-menu-icon" class="material-symbols-outlined text-lg" aria-hidden="true">menu</span>
           </button>
-          <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink hover:bg-secondary-soft dark:hover:bg-dark-secondary transition-colors">
+          <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent hover:bg-secondary-soft dark:hover:bg-dark-secondary">
             <span id="theme-icon" class="material-symbols-outlined text-lg" aria-hidden="true">dark_mode</span>
           </button>
         </div>
       </div>
+      <!-- Mobile menu stays in the document and is shown or hidden without leaving a leftover gap. -->
       <div id="mobile-nav" hidden class="md:hidden">
         <nav aria-label="Mobile" class="max-w-3xl mx-auto px-5 pb-5 flex flex-col gap-4">
-          <a href="#home" class="text-sm font-medium text-ink dark:text-dark-ink">Home</a>
-          <a href="#about" class="text-sm text-muted dark:text-dark-muted">About</a>
-          <a href="#experience" class="text-sm text-muted dark:text-dark-muted">Experience</a>
-          <a href="#projects" class="text-sm text-muted dark:text-dark-muted">Projects</a>
-          <a href="#contact" class="text-sm text-muted dark:text-dark-muted">Contact</a>
-          <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="text-sm text-muted dark:text-dark-muted">GitHub</a>
-          <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="text-sm text-muted dark:text-dark-muted">LinkedIn</a>
+          <a href="#home" class="text-sm font-medium text-ink dark:text-dark-ink hover:text-accent dark:hover:text-dark-accent">Home</a>
+          <a href="#about" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">About</a>
+          <a href="#experience" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">Experience</a>
+          <a href="#projects" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">Projects</a>
+          <a href="#contact" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">Contact</a>
+          <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">GitHub</a>
+          <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">LinkedIn</a>
+          <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noreferrer" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">Instagram</a>
         </nav>
       </div>
     </header>
 
     <main class="flex-1 w-full flex flex-col">
 
+      <!-- Home: intro, resume CTA, and three photos in a row. -->
       <section id="home" data-scroll-section="home" class="w-full bg-canvas dark:bg-dark-canvas overflow-hidden">
-        <div class="relative max-w-3xl mx-auto px-5 sm:px-8 pt-12 pb-20 flex flex-col items-start gap-8">
-          <div class="pointer-events-none select-none absolute -right-12 -top-2 w-80 h-80 text-ink dark:text-dark-ink opacity-[0.045] dark:opacity-[0.06]" aria-hidden="true">
-            <svg viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full">
-              <path d="M44 132v-16a76 76 0 0 1 152 0v16"></path>
-              <path d="M56 132v-14a64 64 0 0 1 128 0v14" stroke-dasharray="4 6"></path>
-              <rect x="28" y="124" width="32" height="64" rx="12"></rect>
-              <rect x="180" y="124" width="32" height="64" rx="12"></rect>
-              <line x1="60" y1="140" x2="68" y2="140"></line>
-              <line x1="60" y1="172" x2="68" y2="172"></line>
-              <line x1="172" y1="140" x2="180" y2="140"></line>
-              <line x1="172" y1="172" x2="180" y2="172"></line>
-              <circle cx="44" cy="156" r="7"></circle>
-              <circle cx="196" cy="156" r="7"></circle>
-            </svg>
-          </div>
-
+        <div class="scroll-panel is-in relative max-w-3xl mx-auto px-5 sm:px-8 pt-12 pb-20 flex flex-col items-start gap-8">
           <div class="relative z-10 flex flex-col gap-3">
-            <h1 class="font-display text-5xl md:text-6xl font-bold tracking-tight leading-tight text-ink dark:text-dark-ink text-balance">
-              Daniel Jang
+            <h1 class="hero-name w-fit font-display font-bold tracking-tight text-ink dark:text-dark-ink" aria-label="Daniel Jang">
+              <span class="hero-name-accent">D</span><span class="hero-name-rest" data-hero-rest>aniel</span><span class="hero-name-rest" data-hero-rest>&nbsp;</span><span class="hero-name-accent">J</span><span class="hero-name-rest" data-hero-rest>ang</span>
             </h1>
             <p class="font-display text-2xl md:text-3xl font-medium tracking-tight text-accent dark:text-dark-accent">
               What could possibly go wrong?
             </p>
           </div>
 
+          <!-- Bio, CTAs, and photos wait until the name has finished expanding. -->
+          <div class="hero-after">
           <p class="text-lg text-muted dark:text-dark-muted leading-relaxed max-w-xl text-pretty">
             Computer Science at the University of Waterloo (2025 – 2030), seeking a Summer 2027 co-op. Focused on cybersecurity, full-stack systems, and thoughtful software.
           </p>
 
-          <div class="flex flex-wrap items-center gap-6">
-            <a href="docs/Daniel_Jang_Resume.pdf" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-accent dark:bg-dark-accent text-on-accent dark:text-dark-on-accent text-sm font-medium tracking-tight hover:bg-navy dark:hover:bg-dark-ink dark:hover:text-dark-canvas hover:text-navy-ink transition-colors">
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="docs/Daniel_Jang_Resume.pdf" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-accent dark:bg-dark-accent text-on-accent dark:text-dark-on-accent text-sm font-medium tracking-tight hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent hover:ring-offset-2 hover:ring-offset-canvas dark:hover:ring-offset-dark-canvas">
               <span>View Résumé</span>
               <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_outward</span>
             </a>
-            <a href="#projects" class="font-mono text-xs uppercase tracking-wider font-medium text-ink dark:text-dark-ink hover:text-accent dark:hover:text-dark-accent transition-colors">
-              Jump to projects →
+            <a href="#projects" class="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-secondary-soft dark:bg-dark-secondary text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent">
+              <span>Jump to projects</span>
+              <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_downward</span>
             </a>
           </div>
 
-          <div class="w-full aspect-[16/10] rounded-md bg-secondary-soft dark:bg-dark-secondary flex items-center justify-center p-8 mt-2">
-            <span class="font-mono text-xs uppercase tracking-widest text-muted dark:text-dark-muted">Insert photo here</span>
+          <!-- Three photos stay side by side; captions fade in at the bottom on hover, focus, or tap. -->
+          <div class="w-full mt-2 grid grid-cols-3 gap-2 sm:gap-3">
+            <figure class="photo-frame m-0" tabindex="0">
+              <img src="images/Victoria_Stance.jpg" alt="Standing in front of the British Columbia Parliament Buildings" class="w-full aspect-[3/4] object-cover object-[center_35%] bg-secondary-soft dark:bg-dark-secondary">
+              <figcaption class="photo-caption">Victoria: Summer 2024</figcaption>
+            </figure>
+            <figure class="photo-frame m-0" tabindex="0">
+              <img src="images/Costco_Field.jpg" alt="Standing in a yellow flower field under power lines" class="w-full aspect-[3/4] object-cover object-[center_70%] bg-secondary-soft dark:bg-dark-secondary">
+              <figcaption class="photo-caption">One of my favorite photos: Fall 2025</figcaption>
+            </figure>
+            <figure class="photo-frame m-0" tabindex="0">
+              <img src="images/Waterloo_Snow.jpg" alt="Snowy University of Waterloo entrance signs in bright sun" class="w-full aspect-[3/4] object-cover object-center bg-secondary-soft dark:bg-dark-secondary">
+              <figcaption class="photo-caption">Winter in Waterloo: Winter 2026</figcaption>
+            </figure>
+          </div>
           </div>
         </div>
       </section>
 
+      <!-- About: bio, skills, Spotify, and the collapsible fun-facts list from the previous site. -->
       <section id="about" data-scroll-section="about" class="w-full bg-secondary-soft dark:bg-dark-secondary">
-        <div class="max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-6">
+        <div class="scroll-panel max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-6">
           <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent dark:text-dark-accent">About</h2>
 
           <div class="flex flex-col gap-5 max-w-2xl">
@@ -166,17 +375,40 @@
               As technology becomes more accessible, the need for secure, thoughtful systems grows.
             </p>
             <p class="text-base text-muted dark:text-dark-muted leading-relaxed text-pretty">
-              I am studying Computer Science at Waterloo with a focus on cybersecurity, alongside strong interests in software development and data science. I thrive in collaborative environments and enjoy challenges that call for both technical rigor and creative problem-solving.
+              I am studying Computer Science at Waterloo with a focus on cybersecurity, driven by the belief that as technology becomes more accessible, the need for secure, thoughtful systems grows. I also have a strong interest in software development and data science.
+            </p>
+            <p class="text-base text-muted dark:text-dark-muted leading-relaxed text-pretty">
+              I thrive in collaborative environments and am motivated by challenges that require both technical expertise and creative problem-solving.
             </p>
             <p class="font-mono text-xs text-ink dark:text-dark-ink leading-relaxed pt-2">
               Java · Python · C · C++ · JavaScript · TypeScript · Ruby · React · Dart · HTML/CSS · SQL · Bash · Linux
             </p>
+            <a href="https://open.spotify.com/user/31x6uadymxfzvubcd6uhwyifkrmu" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 self-start px-4 py-2 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent">
+              <span>Spotify</span>
+              <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_outward</span>
+            </a>
+            <div class="flex flex-col gap-3">
+              <button id="fun-facts-toggle" type="button" aria-expanded="false" aria-controls="fun-facts" class="inline-flex items-center gap-2 self-start px-4 py-2 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent">
+                Fun facts
+              </button>
+              <!-- Hidden until toggled, so the closed state leaves no empty block. -->
+              <ul id="fun-facts" hidden class="flex flex-col gap-2 text-sm text-muted dark:text-dark-muted leading-relaxed">
+                <li class="font-medium text-ink dark:text-dark-ink">Here are some fun facts about me!</li>
+                <li>I was born and predominantly raised in Chilliwack, British Columbia. For reference, it is a 1h 22min drive to Vancouver.</li>
+                <li>That being said, my early childhood was in Prince George, British Columbia. For reference, it is a 8h 41min drive to Vancouver.</li>
+                <li>The first programming language I learned was Java <code class="font-mono text-xs text-ink dark:text-dark-ink">System.out.println("Hello World!")</code>.</li>
+                <li>I used to wear glasses, but now it is worn casually. Hopefully that clarifies who I am in photos!</li>
+                <li>I am trilingual; I can speak English, Korean, and French fluently.</li>
+                <li>The Toronto Blue Jays is my favorite sports team (2025 World Series Game 7 still hurts).</li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
 
+      <!-- Experience: co-op and team roles. -->
       <section id="experience" data-scroll-section="experience" class="w-full bg-canvas dark:bg-dark-canvas">
-        <div class="max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-8">
+        <div class="scroll-panel max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-8">
           <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent dark:text-dark-accent">Experience</h2>
 
           <div class="flex flex-col gap-10">
@@ -187,7 +419,7 @@
               </div>
               <p class="text-sm font-medium text-accent dark:text-dark-accent">Geospatial Web App Developer Co-op</p>
               <p class="text-base text-muted dark:text-dark-muted leading-relaxed text-pretty">
-                Built full-stack mapping features with Node.js, SQL, and REST APIs for 100+ engineers querying transportation datasets across Canadian provinces. Supported migration to Microsoft Azure, automated Illustrator geospatial layering with JavaScript, and hardened platform security via URL hardening, token hashing, and input validation.
+                Developed full-stack mapping features with Node.js and SQL behind REST APIs so 100+ engineers and planners can query and manage large transportation datasets across Canadian provinces. Supported the web app migration to Microsoft Azure and managed the cloud environment across Resource Groups, App Services, and Blob Storage while administering the databases in DBeaver to keep the platform fully operational. Automated Illustrator geospatial layering workflows using custom JavaScript scripts that sort and style map layers, reducing manual graphics committee work. Analyzed the overall security of the web platform and strengthened it through URL hardening, token hashing, REST endpoint protection, and input validation to prevent exposure of confidential data.
               </p>
             </article>
 
@@ -198,7 +430,7 @@
               </div>
               <p class="text-sm font-medium text-accent dark:text-dark-accent">Website Developer</p>
               <p class="text-base text-muted dark:text-dark-muted leading-relaxed text-pretty">
-                Delivered interactive project showcases in React, TypeScript, and Tailwind CSS to present autonomous robotics work, built reusable front-end components, and launched a dynamic blog with the marketing subgroup.
+                Delivered project showcases and interactive graphics with React and TypeScript to present the team’s autonomous and robotic work on the website. Built reusable front-end components with Tailwind CSS and fixed site bugs to make the codebase easier to maintain. Expanded website content with a dynamic blog and coordinated with the marketing subgroup to support student recruitment.
               </p>
             </article>
 
@@ -209,26 +441,24 @@
               </div>
               <p class="text-sm font-medium text-accent dark:text-dark-accent">Software Member</p>
               <p class="text-base text-muted dark:text-dark-muted leading-relaxed text-pretty">
-                Analyzed data pipelines in Python and Java to keep software stable during launch operations, and collaborated on full-stack ground control software in TypeScript and Python.
+                Analyzed data pipelines in Python and Java to keep software stable during rocket launch operations, and collaborated with teammates to build full-stack ground control software in TypeScript and Python.
               </p>
             </article>
-          </div>
-
-          <div class="w-full max-w-md aspect-[4/3] rounded-md bg-secondary-soft dark:bg-dark-secondary flex items-center justify-center p-8 mt-2">
-            <span class="font-mono text-xs uppercase tracking-widest text-muted dark:text-dark-muted">Insert photo here</span>
           </div>
         </div>
       </section>
 
+      <!-- Projects: DJ deck controls and a fixed-height project card. -->
       <section id="projects" data-scroll-section="projects" class="w-full bg-navy dark:bg-dark-navy text-navy-ink">
-        <div class="max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-8">
+        <div class="scroll-panel max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-8">
           <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
               <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent-bright">Projects</h2>
               <span class="font-mono text-xs text-navy-muted">· Spin platters or tap card</span>
             </div>
-            <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="font-mono text-xs text-navy-muted hover:text-navy-ink transition-colors">
-              More on GitHub →
+            <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-navy-inset text-navy-ink text-sm font-medium tracking-tight hover:text-accent-bright hover:ring-2 hover:ring-accent-bright">
+              <span>More on GitHub</span>
+              <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_outward</span>
             </a>
           </div>
 
@@ -239,7 +469,7 @@
                 <span class="text-navy-ink font-medium">CH-A</span>
               </div>
               <div class="flex items-center gap-4">
-                <span id="deck-track-num">TRACK 01 / 03</span>
+                <span id="deck-track-num">TRACK 01 / 10</span>
                 <span id="deck-bpm" class="text-accent-bright font-medium">128.0 BPM</span>
               </div>
               <div class="flex items-center gap-2">
@@ -264,7 +494,7 @@
                   <button id="deck-prev" type="button" aria-label="Previous project" class="w-10 h-10 rounded-md bg-navy font-mono text-base text-navy-ink hover:bg-accent-bright hover:text-dark-on-accent transition-colors flex items-center justify-center">
                     ‹
                   </button>
-                  <button id="deck-spin" type="button" aria-label="Toggle platter spin" class="w-11 h-10 rounded-md bg-accent-bright text-dark-on-accent hover:bg-navy-ink transition-colors flex items-center justify-center">
+                  <button id="deck-spin" type="button" aria-label="Toggle platter spin" class="w-11 h-10 rounded-md bg-accent-bright text-dark-on-accent hover:ring-2 hover:ring-accent-bright hover:ring-offset-2 hover:ring-offset-navy-inset flex items-center justify-center">
                     <span id="deck-spin-icon" class="material-symbols-outlined text-lg" aria-hidden="true">play_arrow</span>
                   </button>
                   <button id="deck-next" type="button" aria-label="Next project" class="w-10 h-10 rounded-md bg-navy font-mono text-base text-navy-ink hover:bg-accent-bright hover:text-dark-on-accent transition-colors flex items-center justify-center">
@@ -285,7 +515,7 @@
               </button>
             </div>
 
-            <article id="project-card" role="button" tabindex="0" class="cursor-pointer rounded-md bg-navy p-5 md:p-6 flex flex-col gap-3 group">
+            <article id="project-card" role="button" tabindex="0" class="cursor-pointer rounded-md bg-navy p-5 md:p-6 flex flex-col gap-3 group overflow-hidden hover:ring-2 hover:ring-accent-bright">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h3 id="project-title" class="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-navy-ink group-hover:text-accent-bright transition-colors">
                   Scout! — Indoor Navigation for the Blind
@@ -296,49 +526,59 @@
               <p id="project-desc" class="text-base text-navy-muted leading-relaxed text-pretty">
                 An indoor navigation prototype that runs without beacons or installed sensors, treating the phone’s rear camera as a live perception layer. Runs on-device YOLO via ONNX Runtime for obstacles and Google ML Kit for sign reading, escalating to Gemini Flash only when uncertain, with an ARCore build that speaks directions and calls out trip hazards.
               </p>
-              <p id="project-stack" class="font-mono text-xs text-navy-ink pt-1">
+              <p id="project-stack" class="font-mono text-xs text-navy-ink pt-1 mt-auto">
                 Kotlin · React Native · Expo · ONNX Runtime · YOLO · ARCore
               </p>
+              <!-- Reserved action row keeps the card height stable when a track has no outbound links. -->
+              <div id="project-actions" class="flex flex-wrap gap-2 min-h-10"></div>
             </article>
           </div>
         </div>
       </section>
 
+      <!-- Contact: email and social channels from the previous site. -->
       <section id="contact" data-scroll-section="contact" class="w-full bg-secondary-soft dark:bg-dark-secondary">
-        <div class="max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-6">
+        <div class="scroll-panel max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-6">
           <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent dark:text-dark-accent">Contact</h2>
 
           <div class="flex flex-col gap-5">
             <p class="text-2xl font-display font-semibold tracking-tight text-ink dark:text-dark-ink text-pretty">
               Want to chat about co-op, systems, or a project?
             </p>
+            <p class="text-base text-muted dark:text-dark-muted">Click on the names to reach out to me through the channels below.</p>
 
             <div class="flex flex-col gap-2 max-w-lg pt-1">
-              <a href="mailto:d2jang@uwaterloo.ca" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group transition-all">
-                <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted">Email (Preferred)</span>
-                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors break-all">d2jang@uwaterloo.ca →</span>
+              <a href="mailto:d2jang@uwaterloo.ca" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group">
+                <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">Email (Preferred)</span>
+                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent break-all">d2jang@uwaterloo.ca →</span>
               </a>
-              <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group transition-all">
-                <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted">LinkedIn</span>
-                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors">Daniel Jang →</span>
+              <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group">
+                <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">LinkedIn</span>
+                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent">Daniel Jang →</span>
               </a>
-              <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group transition-all">
-                <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted">GitHub</span>
-                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors">DJ-jang197 →</span>
+              <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group">
+                <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">GitHub</span>
+                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent">DJ-jang197 →</span>
               </a>
-              <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group transition-all">
-                <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted">Instagram</span>
-                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors">@dj_jang197 →</span>
+              <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group">
+                <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">Instagram · Private account</span>
+                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent">@dj_jang197 →</span>
+              </a>
+              <a href="https://open.spotify.com/user/31x6uadymxfzvubcd6uhwyifkrmu" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group">
+                <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">Spotify</span>
+                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent">Check out my vibes →</span>
               </a>
             </div>
+            <p class="text-sm text-muted dark:text-dark-muted">Other contact methods available on request.</p>
           </div>
         </div>
       </section>
 
     </main>
 
+    <!-- Footer verse and copyright, matching the previous site. -->
     <footer class="w-full bg-canvas dark:bg-dark-canvas">
-      <div class="max-w-3xl mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted dark:text-dark-muted">
+      <div class="scroll-panel max-w-3xl mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted dark:text-dark-muted">
         <span>2 Corinthians 5:7 NIV — For we live by faith, not by sight.</span>
         <span>© 2026 Daniel Jang. All rights reserved.</span>
       </div>
@@ -346,8 +586,10 @@
 
   </div>
 
+  <!-- Page behavior: theme, menu, fun facts, photo captions, deck, and section scrolling. -->
   <script>
     (function () {
+      // Theme toggle: persist light/dark in localStorage under dj-theme.
       var toggle = document.getElementById('theme-toggle');
       var icon = document.getElementById('theme-icon');
       var root = document.documentElement;
@@ -370,9 +612,11 @@
           try {
             localStorage.setItem('dj-theme', root.classList.contains('dark') ? 'dark' : 'light');
           } catch (e) {}
+          if (typeof syncNav === 'function') syncNav();
         });
       }
 
+      // Mobile menu: open/close without leaving the hidden panel in the layout.
       var menuBtn = document.getElementById('nav-menu');
       var menuIcon = document.getElementById('nav-menu-icon');
       var mobileNav = document.getElementById('mobile-nav');
@@ -400,14 +644,47 @@
         });
       }
 
+      // Fun facts stay collapsed until the About button is pressed.
+      var factsBtn = document.getElementById('fun-facts-toggle');
+      var factsList = document.getElementById('fun-facts');
+      if (factsBtn && factsList) {
+        factsBtn.addEventListener('click', function () {
+          var open = factsList.hidden;
+          factsList.hidden = !open;
+          factsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          factsBtn.textContent = open ? 'Hide fun facts' : 'Fun facts';
+        });
+      }
+
+      // Tap toggles a photo caption on touch screens; hover still handles pointer devices.
+      var photoFrames = Array.prototype.slice.call(document.querySelectorAll('.photo-frame'));
+      function hidePhotoCaptions(except) {
+        photoFrames.forEach(function (frame) {
+          if (frame !== except) frame.classList.remove('is-caption');
+        });
+      }
+      photoFrames.forEach(function (frame) {
+        frame.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var open = frame.classList.contains('is-caption');
+          hidePhotoCaptions();
+          if (!open) frame.classList.add('is-caption');
+        });
+      });
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest || !e.target.closest('.photo-frame')) hidePhotoCaptions();
+      });
+
+      // Project deck content, including tracks and outbound links from the previous site.
       var TRACKS = [
         {
           title: 'Scout! — Indoor Navigation for the Blind',
           date: 'Sep 2026',
           subtitle: '3rd Place at Hackathon',
-          desc: 'An indoor navigation prototype that runs without beacons or installed sensors, treating the phone\u2019s rear camera as a live perception layer. Runs on-device YOLO via ONNX Runtime for obstacles and Google ML Kit for sign reading, escalating to Gemini Flash only when uncertain, with an ARCore build that speaks directions and calls out trip hazards.',
+          desc: 'Built an indoor navigation prototype for people who are blind that runs without beacons or installed sensors, treating the phone\u2019s rear camera as a live perception layer. Kept the vision work on the device: a compressed frame feeds YOLO through ONNX Runtime for obstacles, Google ML Kit reads signs, and Gemini Flash only steps in when the on-device read is unsure or too slow. Placed 3rd at the hackathon with a working ARCore build that reads signs, calls out trip hazards, and speaks directions, with no hardware required in the building.',
           stack: 'Kotlin \u00b7 React Native \u00b7 Expo \u00b7 ONNX Runtime \u00b7 YOLO \u00b7 ARCore',
-          bpm: '128.0 BPM'
+          bpm: '128.0 BPM',
+          actions: []
         },
         {
           title: 'Geospatial Web Mapping & Azure Pipeline',
@@ -415,7 +692,8 @@
           subtitle: 'BA Consulting Group Ltd',
           desc: 'Full-stack mapping features built with Node.js, SQL, and REST APIs for 100+ engineers querying transportation datasets across Canadian provinces. Included Microsoft Azure migration, automated Illustrator geospatial layering, and platform security hardening.',
           stack: 'Node.js \u00b7 SQL \u00b7 REST APIs \u00b7 Microsoft Azure \u00b7 JavaScript',
-          bpm: '124.0 BPM'
+          bpm: '124.0 BPM',
+          actions: []
         },
         {
           title: 'Autonomous Robotics Showcase & Blog',
@@ -423,7 +701,74 @@
           subtitle: 'WATonomous',
           desc: 'Interactive project showcases and reusable front-end architecture in React, TypeScript, and Tailwind CSS to present autonomous robotics engineering alongside a dynamic marketing blog.',
           stack: 'React \u00b7 TypeScript \u00b7 Tailwind CSS',
-          bpm: '130.0 BPM'
+          bpm: '130.0 BPM',
+          actions: []
+        },
+        {
+          title: 'Siel — Digital Biographer',
+          date: 'May 2026',
+          subtitle: 'Photo-driven journaling platform',
+          desc: 'Designed a photo-driven journaling platform, using in-memory processing to extract metadata without committing sensitive media to disk, eliminating the local data footprint. Developed a high-concurrency metadata pipeline in Java 17 using ParallelStreams to execute multi-threaded EXIF extraction, significantly reducing processing time for bulk image batches. Hardened system security via Argon2id hashing and RS256 asymmetric JWT signing, integrating the Gemini API to generate journal narratives within a secure environment.',
+          stack: 'Java 17 \u00b7 Spring Boot \u00b7 Node.js \u00b7 PowerShell \u00b7 Gemini API',
+          bpm: '122.0 BPM',
+          actions: [{ label: 'View source', href: 'https://github.com/DJ-jang197/Gallery_Recap' }]
+        },
+        {
+          title: 'UCEY — Planner-facing Interface',
+          date: 'Mar 2026',
+          subtitle: 'Urban planning web app',
+          desc: 'Designed and built an urban planning web app that locates and estimates costs for underutilized sites (e.g., brownfields) in major cities using TypeScript and React. Owned the front-end, integrating APIs into an interactive map experience.',
+          stack: 'TypeScript \u00b7 React \u00b7 Maps \u00b7 APIs',
+          bpm: '118.0 BPM',
+          actions: [
+            { label: 'View source', href: 'https://github.com/DJ-jang197/UCEY' },
+            { label: 'View demo', href: 'https://youtu.be/guHyDqEA1P4' }
+          ]
+        },
+        {
+          title: 'YSafe — Navigation App',
+          date: 'Feb 2026',
+          subtitle: 'Safe pedestrian routing',
+          desc: 'Developed a navigation web app and an AI assistant using Dart, integrating Google APIs to visualize safe and time-efficient pedestrian routes. Optimized route generation by extracting large datasets from York Region Open Data (past 5 years) to improve accuracy for end users.',
+          stack: 'Dart \u00b7 Google APIs \u00b7 Open Data',
+          bpm: '126.0 BPM',
+          actions: [{ label: 'View source', href: 'https://github.com/DJ-jang197/yorkuhacks' }]
+        },
+        {
+          title: "Mappin' — Destination Notifier",
+          date: 'Apr 2026',
+          subtitle: 'Arrival alarm for Google Maps',
+          desc: 'Designed a location-arrival alarm as both a Chrome Extension (MV3) for desktop Google Maps and a PWA for mobile. Extracted destination coordinates from Google Maps links across multiple URL formats, with a fallback for desktop browsers to cover all common share types. Built arrival detection using Haversine distance to check how close the user is, with an adjustable radius from 50m to 2000m that triggers sound, vibration, and browser notifications.',
+          stack: 'TypeScript \u00b7 Chrome Extension',
+          bpm: '120.0 BPM',
+          actions: [{ label: 'View source', href: 'https://github.com/DJ-jang197/Mappin-' }]
+        },
+        {
+          title: 'Personal Website',
+          date: 'Early 2025',
+          subtitle: 'Background, projects, and contact',
+          desc: 'A personal site for background, projects, and contact \u2014 built with HTML, CSS, and JavaScript. Projects and the deck UI live on this page; home focuses on the intro and r\u00e9sum\u00e9.',
+          stack: 'HTML \u00b7 CSS \u00b7 JavaScript',
+          bpm: '110.0 BPM',
+          actions: [{ label: 'View home', href: '#home' }]
+        },
+        {
+          title: 'Calculator Website',
+          date: '2024',
+          subtitle: 'Browser calculator',
+          desc: 'Developed a desktop and mobile friendly web-based calculator using HTML, CSS, and JavaScript with a personal goal of completion within 24 hours. Features include basic arithmetic and BEDMAS operations, a delete function, and responsive design. Able to detect malformed expressions and display an error message (Ex: 2 * / 3). Made before AI was developed to be integrated into programming projects.',
+          stack: 'HTML \u00b7 CSS \u00b7 JavaScript',
+          bpm: '100.0 BPM',
+          actions: [{ label: 'View program', href: 'calculator.html' }]
+        },
+        {
+          title: 'Upcoming',
+          date: 'Now',
+          subtitle: 'Hackathons and mini-projects',
+          desc: 'Planning to participate in hackathons and test my programming capabilities. Through the hackathon experience, not only will I be able to refine my problem-solving skills, but also learn how to collaborate effectively in a competitive team environment. Currently creating a portfolio of mini-projects that demonstrate my skills in various programming languages and technologies. Languages include: Java, C, Python, JavaScript, TypeScript, SQL, Ruby, HTML/CSS, and much more.',
+          stack: 'Java \u00b7 C \u00b7 Python \u00b7 JavaScript \u00b7 TypeScript \u00b7 SQL',
+          bpm: '132.0 BPM',
+          actions: []
         }
       ];
 
@@ -445,25 +790,78 @@
       var subEl = document.getElementById('project-subtitle');
       var descEl = document.getElementById('project-desc');
       var stackEl = document.getElementById('project-stack');
+      var actionsEl = document.getElementById('project-actions');
       var spinIconEl = document.getElementById('deck-spin-icon');
 
-      function renderTrack(delta) {
-        idx = (idx + delta + TRACKS.length) % TRACKS.length;
-        var t = TRACKS[idx];
-        if (delta < 0) angleA -= 90;
-        else if (delta > 0) angleB += 90;
-        if (ringA) ringA.style.transform = 'rotate(' + angleA + 'deg)';
-        if (ringB) ringB.style.transform = 'rotate(' + angleB + 'deg)';
-        if (trackNumEl) trackNumEl.textContent = 'TRACK 0' + (idx + 1) + ' / 0' + TRACKS.length;
+      function padTrack(n) {
+        return (n < 10 ? '0' : '') + n;
+      }
+
+      // Write the current track into the card, including optional outbound links.
+      function fillTrack(t) {
+        if (trackNumEl) trackNumEl.textContent = 'TRACK ' + padTrack(idx + 1) + ' / ' + padTrack(TRACKS.length);
         if (bpmEl) bpmEl.textContent = t.bpm;
         if (titleEl) titleEl.textContent = t.title;
         if (dateEl) dateEl.textContent = t.date;
         if (subEl) subEl.textContent = t.subtitle;
         if (descEl) descEl.textContent = t.desc;
         if (stackEl) stackEl.textContent = t.stack;
+        if (actionsEl) {
+          actionsEl.innerHTML = '';
+          (t.actions || []).forEach(function (action) {
+            var link = document.createElement('a');
+            link.href = action.href;
+            link.textContent = action.label;
+            link.className = 'inline-flex items-center px-3 py-1.5 rounded-md bg-navy-inset text-navy-ink text-xs font-medium hover:text-accent-bright hover:ring-2 hover:ring-accent-bright';
+            if (action.href.charAt(0) !== '#') {
+              link.target = '_blank';
+              link.rel = 'noreferrer';
+            }
+            link.addEventListener('click', function (e) {
+              e.stopPropagation();
+              if (action.href.charAt(0) === '#') {
+                var id = action.href.slice(1);
+                var target = document.getElementById(id);
+                if (target && typeof goToSection === 'function') {
+                  e.preventDefault();
+                  goToSection(sections.indexOf(target));
+                  if (history.replaceState) history.replaceState(null, '', '#' + id);
+                }
+              }
+            });
+            actionsEl.appendChild(link);
+          });
+        }
+      }
+
+      // Measure every track, then lock the card to the tallest one so the deck does not jump.
+      function lockCardHeight() {
+        if (!cardEl) return;
+        var current = idx;
+        cardEl.style.height = 'auto';
+        var max = 0;
+        for (var i = 0; i < TRACKS.length; i++) {
+          idx = i;
+          fillTrack(TRACKS[i]);
+          max = Math.max(max, cardEl.offsetHeight);
+        }
+        idx = current;
+        fillTrack(TRACKS[idx]);
+        cardEl.style.height = max + 'px';
+      }
+
+      // Advance or rewind the deck and rotate the matching platter.
+      function renderTrack(delta) {
+        idx = (idx + delta + TRACKS.length) % TRACKS.length;
+        if (delta < 0) angleA -= 90;
+        else if (delta > 0) angleB += 90;
+        if (ringA) ringA.style.transform = 'rotate(' + angleA + 'deg)';
+        if (ringB) ringB.style.transform = 'rotate(' + angleB + 'deg)';
+        fillTrack(TRACKS[idx]);
         spinDegrees = 0;
       }
 
+      // Play spins both platters and advances after two full rotations; pause stops that timer.
       function toggleSpin() {
         spinning = !spinning;
         if (spinIconEl) spinIconEl.textContent = spinning ? 'pause' : 'play_arrow';
@@ -489,13 +887,22 @@
       var spinBtn = document.getElementById('deck-spin');
       var cardEl = document.getElementById('project-card');
 
+      lockCardHeight();
+      window.addEventListener('resize', lockCardHeight);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(lockCardHeight);
+      }
+
       if (prevBtn) prevBtn.addEventListener('click', function () { renderTrack(-1); });
       if (platterA) platterA.addEventListener('click', function () { renderTrack(-1); });
       if (nextBtn) nextBtn.addEventListener('click', function () { renderTrack(1); });
       if (platterB) platterB.addEventListener('click', function () { renderTrack(1); });
       if (spinBtn) spinBtn.addEventListener('click', toggleSpin);
       if (cardEl) {
-        cardEl.addEventListener('click', function () { renderTrack(1); });
+        cardEl.addEventListener('click', function (e) {
+          if (e.target.closest('a')) return;
+          renderTrack(1);
+        });
         cardEl.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -503,6 +910,448 @@
           }
         });
       }
+
+      // Desktop section snap, panel enter/exit, and active nav highlighting.
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var headerEl = document.querySelector('header');
+      var sections = Array.prototype.slice.call(document.querySelectorAll('[data-scroll-section]'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('.scroll-panel'));
+      var scrollLock = false;
+      var wheelAccum = 0;
+
+      function headerHeight() {
+        return headerEl ? headerEl.offsetHeight : 0;
+      }
+
+      function sectionTop(section) {
+        return Math.max(0, section.offsetTop - headerHeight());
+      }
+
+      function currentSectionIndex() {
+        var viewTop = headerHeight();
+        var viewBottom = window.innerHeight;
+        var index = 0;
+        var bestVisible = -1;
+        sections.forEach(function (section, i) {
+          var rect = section.getBoundingClientRect();
+          var visible = Math.max(0, Math.min(rect.bottom, viewBottom) - Math.max(rect.top, viewTop));
+          if (visible > bestVisible) {
+            bestVisible = visible;
+            index = i;
+          }
+        });
+        return index;
+      }
+
+      function goToSection(index) {
+        if (!sections.length) return;
+        if (!heroReady) {
+          expandHeroName(function () { goToSection(index); });
+          return;
+        }
+        index = Math.max(0, Math.min(sections.length - 1, index));
+        if (index !== 0) setHeroNameOpen(true);
+        scrollLock = true;
+        window.scrollTo({
+          top: sectionTop(sections[index]),
+          behavior: reduceMotion ? 'auto' : 'smooth'
+        });
+        window.setTimeout(function () { scrollLock = false; }, reduceMotion ? 0 : 700);
+      }
+
+      function syncPanels() {
+        var viewH = window.innerHeight;
+        panels.forEach(function (panel) {
+          if (reduceMotion) {
+            panel.classList.add('is-in');
+            panel.classList.remove('is-out-up', 'is-out-down');
+            return;
+          }
+          var rect = panel.getBoundingClientRect();
+          var visible = rect.bottom > 8 && rect.top < viewH - 8;
+          if (visible) {
+            panel.classList.add('is-in');
+            panel.classList.remove('is-out-up', 'is-out-down');
+          } else {
+            panel.classList.remove('is-in');
+            panel.classList.toggle('is-out-up', rect.bottom <= 8);
+            panel.classList.toggle('is-out-down', rect.top >= viewH - 8);
+          }
+        });
+      }
+
+      function syncNav() {
+        var current = sections[currentSectionIndex()];
+        var id = current && current.id;
+        document.querySelectorAll('nav a[href^="#"]').forEach(function (link) {
+          var active = link.getAttribute('href') === '#' + id;
+          link.classList.toggle('text-accent', active);
+          link.classList.toggle('dark:text-dark-accent', active);
+        });
+      }
+
+      // Measure the hidden name pieces so DJ can expand to the full width of Daniel Jang.
+      var heroName = document.querySelector('.hero-name');
+      var heroRests = Array.prototype.slice.call(document.querySelectorAll('[data-hero-rest]'));
+      function measureHeroName() {
+        if (!heroName || !heroRests.length) return;
+        var probe = heroName.cloneNode(true);
+        probe.setAttribute('aria-hidden', 'true');
+        probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;transition:none;font-size:' + getComputedStyle(heroName).fontSize + ';';
+        probe.classList.add('is-open');
+        var probeRests = probe.querySelectorAll('[data-hero-rest]');
+        Array.prototype.forEach.call(probeRests, function (part) {
+          part.style.transition = 'none';
+          part.style.maxWidth = 'none';
+        });
+        document.body.appendChild(probe);
+        heroRests.forEach(function (part, i) {
+          part.style.setProperty('--hero-rest-width', probeRests[i].scrollWidth + 'px');
+        });
+        document.body.removeChild(probe);
+      }
+      var heroReady = reduceMotion;
+      var heroExpanding = false;
+      var heroExpandWaiters = [];
+      var heroLeftTop = false;
+      var heroNameOpen = reduceMotion;
+      function finishHeroExpand() {
+        if (heroReady) return;
+        heroReady = true;
+        heroExpanding = false;
+        heroNameOpen = true;
+        root.classList.remove('hero-lock');
+        root.classList.add('hero-ready');
+        var waiters = heroExpandWaiters.slice();
+        heroExpandWaiters = [];
+        waiters.forEach(function (fn) { fn(); });
+      }
+      function setHeroNameOpen(open) {
+        if (!heroName || reduceMotion) return;
+        if (open) measureHeroName();
+        heroName.classList.toggle('is-open', open);
+        heroNameOpen = open;
+      }
+      // After the first reveal, returning to the top folds Daniel Jang back into DJ.
+      function syncHeroCollapse() {
+        if (!heroReady || reduceMotion || heroExpanding) return;
+        var atTop = window.scrollY <= 2;
+        if (!atTop) heroLeftTop = true;
+        if (atTop && heroLeftTop) setHeroNameOpen(false);
+        else if (!atTop) setHeroNameOpen(true);
+      }
+      function expandHeroName(done) {
+        if (heroReady) {
+          if (done) done();
+          return;
+        }
+        if (done) heroExpandWaiters.push(done);
+        if (heroExpanding || !heroName) return;
+        heroExpanding = true;
+        shrinkHeroName(function () {
+          measureHeroName();
+          heroName.classList.add('is-open');
+          var finished = false;
+          function onExpanded(e) {
+            if (e && e.propertyName && e.propertyName !== 'max-width') return;
+            if (finished) return;
+            finished = true;
+            if (heroRests[0]) heroRests[0].removeEventListener('transitionend', onExpanded);
+            finishHeroExpand();
+          }
+          if (heroRests[0]) heroRests[0].addEventListener('transitionend', onExpanded);
+          window.setTimeout(onExpanded, 800);
+        });
+      }
+      // Measure DJ on a hidden clone so the visible name never jumps size while fitting.
+      function measureHeroTextWidth(fontSizePx, open) {
+        if (!heroName) return 0;
+        var probe = heroName.cloneNode(true);
+        probe.setAttribute('aria-hidden', 'true');
+        probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;transition:none;font-size:' + fontSizePx + 'px;';
+        probe.classList.toggle('is-open', !!open);
+        probe.classList.remove('is-shrunk');
+        Array.prototype.forEach.call(probe.querySelectorAll('[data-hero-rest]'), function (part) {
+          part.style.transition = 'none';
+          part.style.maxWidth = open ? 'none' : '0px';
+          part.style.opacity = open ? '1' : '0';
+        });
+        document.body.appendChild(probe);
+        var width = probe.scrollWidth;
+        document.body.removeChild(probe);
+        return width;
+      }
+      // Size the intro DJ so those two letters fill most of the available width.
+      function fitHeroIntroSize() {
+        if (!heroName || heroName.classList.contains('is-shrunk') || reduceMotion) return;
+        var rect = heroName.getBoundingClientRect();
+        var available = Math.max(0, window.innerWidth - rect.left - 24);
+        var widthAt100 = measureHeroTextWidth(100, false);
+        if (!widthAt100 || !available) return;
+        var size = Math.max(72, Math.min(208, (available / widthAt100) * 100 * 0.9));
+        var next = size + 'px';
+        if (heroName.style.getPropertyValue('--hero-intro-size') === next) return;
+        heroName.style.setProperty('--hero-intro-size', next);
+      }
+      // Shrink the name to the usual heading size as soon as the user scrolls.
+      function shrinkHeroName(done) {
+        if (!heroName || reduceMotion) {
+          if (heroName) heroName.classList.add('is-shrunk');
+          if (done) done();
+          return;
+        }
+        heroName.classList.add('is-shrunk');
+        var finished = false;
+        function onShrunk(e) {
+          if (e && e.propertyName && e.propertyName !== 'font-size') return;
+          if (finished) return;
+          finished = true;
+          heroName.removeEventListener('transitionend', onShrunk);
+          measureHeroName();
+          if (done) done();
+        }
+        heroName.addEventListener('transitionend', onShrunk);
+        window.setTimeout(onShrunk, 750);
+      }
+      fitHeroIntroSize();
+      measureHeroName();
+      if (reduceMotion && heroName) {
+        heroName.classList.add('is-open');
+        heroName.classList.add('is-shrunk');
+        root.classList.add('hero-ready');
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          fitHeroIntroSize();
+          measureHeroName();
+        });
+      }
+
+      if (!reduceMotion) root.classList.add('scroll-ready');
+      panels.forEach(function (panel) {
+        if (panel.closest('#home')) panel.classList.add('is-in');
+      });
+      syncPanels();
+      syncNav();
+      window.addEventListener('scroll', function () {
+        if (!heroReady && window.scrollY !== 0) window.scrollTo(0, 0);
+        syncHeroCollapse();
+        syncPanels();
+        syncNav();
+      }, { passive: true });
+      window.addEventListener('resize', function () {
+        fitHeroIntroSize();
+        measureHeroName();
+        syncPanels();
+        syncNav();
+      });
+      window.addEventListener('keydown', function (e) {
+        if (heroReady) return;
+        if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ' || e.key === 'End') {
+          e.preventDefault();
+          expandHeroName();
+        }
+      });
+      var heroTouchY = 0;
+      window.addEventListener('touchstart', function (e) {
+        if (!e.touches.length) return;
+        heroTouchY = e.touches[0].clientY;
+      }, { passive: true });
+      window.addEventListener('touchmove', function (e) {
+        if (!heroReady) e.preventDefault();
+      }, { passive: false });
+      window.addEventListener('touchend', function (e) {
+        if (heroReady || !e.changedTouches.length) return;
+        if (heroTouchY - e.changedTouches[0].clientY > 20) expandHeroName();
+      });
+
+      document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          var id = link.getAttribute('href').slice(1);
+          var target = document.getElementById(id);
+          if (!target || !target.hasAttribute('data-scroll-section')) return;
+          e.preventDefault();
+          goToSection(sections.indexOf(target));
+          if (history.replaceState) history.replaceState(null, '', '#' + id);
+        });
+      });
+
+      window.addEventListener('wheel', function (e) {
+        if (!heroReady) {
+          e.preventDefault();
+          if (e.deltaY > 0) expandHeroName();
+          return;
+        }
+        if (reduceMotion || window.innerWidth < 768) return;
+        if (scrollLock) {
+          e.preventDefault();
+          return;
+        }
+        if (mobileNav && !mobileNav.hidden) return;
+        if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+
+        var index = currentSectionIndex();
+        var section = sections[index];
+        if (!section) return;
+        var rect = section.getBoundingClientRect();
+        var head = headerHeight();
+        var goingDown = e.deltaY > 0;
+
+        if (goingDown && rect.bottom > window.innerHeight + 4) return;
+        if (!goingDown && rect.top < head - 4) return;
+        if (goingDown && index === sections.length - 1 && window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 4) return;
+
+        var next = goingDown ? index + 1 : index - 1;
+        if (next < 0 || next >= sections.length) return;
+
+        wheelAccum += e.deltaY;
+        if (Math.abs(wheelAccum) < 40) {
+          e.preventDefault();
+          return;
+        }
+        e.preventDefault();
+        wheelAccum = 0;
+        goToSection(next);
+      }, { passive: false });
+
+      // Very faint headphones spawn at the cursor, spin, and drift off-screen.
+      (function setupHeadphoneField() {
+        if (reduceMotion) return;
+        var canvas = document.getElementById('headphone-field');
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d');
+        var particles = [];
+        var maxParticles = 9;
+        var lastSpawnX = null;
+        var lastSpawnY = null;
+        var lastSpawnAt = 0;
+        var running = true;
+        var dpr = 1;
+
+        function resizeCanvas() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(window.innerWidth * dpr);
+          canvas.height = Math.floor(window.innerHeight * dpr);
+          canvas.style.width = window.innerWidth + 'px';
+          canvas.style.height = window.innerHeight + 'px';
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function inkColor() {
+          return getComputedStyle(document.body).color;
+        }
+
+        // Draw a small outline headphone centered on the current transform origin.
+        function drawHeadphone(size) {
+          var band = size * 0.38;
+          ctx.lineWidth = Math.max(1.1, size * 0.055);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.arc(0, size * 0.06, band, Math.PI, 0, false);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, size * 0.06, band * 0.72, Math.PI, 0, false);
+          ctx.stroke();
+          var cupW = size * 0.16;
+          var cupH = size * 0.28;
+          var cupY = size * 0.02;
+          roundRect(-band - cupW * 0.15, cupY, cupW, cupH, cupW * 0.35);
+          roundRect(band - cupW * 0.85, cupY, cupW, cupH, cupW * 0.35);
+        }
+
+        function roundRect(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+          ctx.stroke();
+        }
+
+        function spawnHeadphone(x, y) {
+          if (particles.length >= maxParticles) particles.shift();
+          var angle = Math.random() * Math.PI * 2;
+          var speed = 38 + Math.random() * 52;
+          particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.7),
+            size: 22 + Math.random() * 16,
+            life: 0,
+            maxLife: 2.8 + Math.random() * 1.6,
+            opacity: 0.07 + Math.random() * 0.04
+          });
+        }
+
+        function maybeSpawn(x, y) {
+          var now = performance.now();
+          if (lastSpawnX !== null) {
+            var dx = x - lastSpawnX;
+            var dy = y - lastSpawnY;
+            if ((dx * dx + dy * dy) < 2200 && now - lastSpawnAt < 140) return;
+          }
+          lastSpawnX = x;
+          lastSpawnY = y;
+          lastSpawnAt = now;
+          spawnHeadphone(x, y);
+        }
+
+        var lastFrame = performance.now();
+        function tick(now) {
+          if (!running) return;
+          var dt = Math.min(0.05, (now - lastFrame) / 1000);
+          lastFrame = now;
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          ctx.strokeStyle = inkColor();
+          var next = [];
+          for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            p.life += dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += p.vr * dt;
+            var fadeIn = Math.min(1, p.life / 0.35);
+            var fadeOut = Math.max(0, 1 - Math.max(0, p.life - p.maxLife + 0.8) / 0.8);
+            var alpha = p.opacity * fadeIn * fadeOut;
+            var offscreen = p.x < -40 || p.y < -40 || p.x > window.innerWidth + 40 || p.y > window.innerHeight + 40;
+            if (p.life < p.maxLife && !offscreen) {
+              if (alpha > 0.004) {
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                drawHeadphone(p.size);
+                ctx.restore();
+              }
+              next.push(p);
+            }
+          }
+          particles = next;
+          window.requestAnimationFrame(tick);
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('pointermove', function (e) {
+          maybeSpawn(e.clientX, e.clientY);
+        }, { passive: true });
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) {
+            running = false;
+          } else if (!running) {
+            running = true;
+            lastFrame = performance.now();
+            window.requestAnimationFrame(tick);
+          }
+        });
+        window.requestAnimationFrame(tick);
+      })();
     })();
   </script>
 </body>
