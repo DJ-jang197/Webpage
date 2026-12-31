@@ -107,6 +107,11 @@
         transition: none;
       }
     }
+    /* Crosshair cursor across the page, including links, buttons, and cards. */
+    html, body, a, button, input, textarea, select, [role="button"], .photo-frame, #project-card,
+    a *, button * {
+      cursor: crosshair !important;
+    }
     /* Shared accent hover and keyboard focus for links and buttons in both themes. */
     a, button, [role="button"] {
       transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
@@ -172,12 +177,30 @@
     html, body, code, kbd, samp, pre {
       font-family: "Space Grotesk", sans-serif;
     }
+    /* Greeting sits above DJ on first visit and shrinks with the name on scroll. */
+    .hero-hello {
+      margin: 0;
+      font-size: var(--hero-hello-size, clamp(2.25rem, 8vw, 7.5rem));
+      line-height: 1.05;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      transition: font-size 0.6s ease, line-height 0.6s ease;
+    }
+    .hero-hello.is-shrunk {
+      font-size: 1.5rem;
+      line-height: 1.25;
+    }
+    @media (min-width: 768px) {
+      .hero-hello.is-shrunk {
+        font-size: 1.875rem;
+      }
+    }
     /* Hero name starts as DJ; the hidden letters expand sideways on scroll. */
     .hero-name {
       display: inline-flex;
       align-items: baseline;
       white-space: nowrap;
-      font-size: var(--hero-intro-size, clamp(4.5rem, 12vw, 9rem));
+      font-size: var(--hero-intro-size, clamp(6rem, 22vw, 20rem));
       line-height: 0.95;
       transition: font-size 0.6s ease, line-height 0.6s ease;
     }
@@ -209,6 +232,12 @@
       opacity: 1;
     }
     @media (prefers-reduced-motion: reduce) {
+      .hero-hello,
+      .hero-hello.is-shrunk {
+        font-size: 1.5rem;
+        line-height: 1.25;
+        transition: none;
+      }
       .hero-name,
       .hero-name.is-shrunk {
         font-size: 3rem;
@@ -222,6 +251,10 @@
       }
     }
     @media (prefers-reduced-motion: reduce) and (min-width: 768px) {
+      .hero-hello,
+      .hero-hello.is-shrunk {
+        font-size: 1.875rem;
+      }
       .hero-name,
       .hero-name.is-shrunk {
         font-size: 3.75rem;
@@ -257,24 +290,206 @@
         transition: none;
       }
     }
-    /* Faint headphone field sits above the page but ignores clicks and stays under the header. */
+    /* Faint headphone field sits on the front-most layer and ignores clicks. */
     #headphone-field {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 15;
+      z-index: 50;
+    }
+    /* Soft club spotlights sweep while the theme is switching. Light mode uses multiply so the beams stay visible on the pale canvas. */
+    :root {
+      --club-peak: 0.62;
+      --club-fade: 0.48;
+    }
+    .dark {
+      --club-peak: 0.42;
+      --club-fade: 0.32;
+    }
+    #club-lights {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+      visibility: hidden;
+    }
+    #club-lights.is-on {
+      opacity: 1;
+      visibility: visible;
+    }
+    .club-rig {
+      position: absolute;
+      top: -14%;
+      width: min(24vw, 230px);
+      height: 150vh;
+    }
+    .club-rig-a { left: -6%; }
+    .club-rig-b { left: 4%; }
+    .club-rig-c { left: 14%; }
+    .club-rig-d { left: 24%; }
+    .club-rig-e { left: 34%; }
+    .club-rig-f { left: 44%; }
+    .club-rig-g { left: 54%; }
+    .club-rig-h { left: 64%; }
+    .club-rig-i { left: 74%; }
+    .club-rig-j { left: 84%; }
+    .club-beam {
+      position: absolute;
+      inset: 0;
+      transform-origin: top center;
+      filter: blur(20px);
+      mix-blend-mode: multiply;
+      opacity: 0;
+    }
+    .dark .club-beam {
+      mix-blend-mode: screen;
+    }
+    .club-beam-a { background: linear-gradient(to bottom, rgba(251, 146, 60, 0.72), rgba(251, 146, 60, 0)); }
+    .club-beam-b { background: linear-gradient(to bottom, rgba(34, 211, 238, 0.66), rgba(34, 211, 238, 0)); }
+    .club-beam-c { background: linear-gradient(to bottom, rgba(232, 121, 249, 0.66), rgba(232, 121, 249, 0)); }
+    .club-beam-d { background: linear-gradient(to bottom, rgba(163, 230, 53, 0.6), rgba(163, 230, 53, 0)); }
+    .club-beam-e { background: linear-gradient(to bottom, rgba(129, 140, 248, 0.66), rgba(129, 140, 248, 0)); }
+    .club-beam-f { background: linear-gradient(to bottom, rgba(251, 113, 133, 0.66), rgba(251, 113, 133, 0)); }
+    .club-beam-g { background: linear-gradient(to bottom, rgba(250, 204, 21, 0.6), rgba(250, 204, 21, 0)); }
+    .club-beam-h { background: linear-gradient(to bottom, rgba(45, 212, 191, 0.66), rgba(45, 212, 191, 0)); }
+    .club-beam-i { background: linear-gradient(to bottom, rgba(167, 139, 250, 0.66), rgba(167, 139, 250, 0)); }
+    .club-beam-j { background: linear-gradient(to bottom, rgba(251, 191, 36, 0.6), rgba(251, 191, 36, 0)); }
+    .dark .club-beam-a { background: linear-gradient(to bottom, rgba(251, 146, 60, 0.52), rgba(251, 146, 60, 0)); }
+    .dark .club-beam-b { background: linear-gradient(to bottom, rgba(34, 211, 238, 0.48), rgba(34, 211, 238, 0)); }
+    .dark .club-beam-c { background: linear-gradient(to bottom, rgba(232, 121, 249, 0.48), rgba(232, 121, 249, 0)); }
+    .dark .club-beam-d { background: linear-gradient(to bottom, rgba(163, 230, 53, 0.44), rgba(163, 230, 53, 0)); }
+    .dark .club-beam-e { background: linear-gradient(to bottom, rgba(129, 140, 248, 0.48), rgba(129, 140, 248, 0)); }
+    .dark .club-beam-f { background: linear-gradient(to bottom, rgba(251, 113, 133, 0.48), rgba(251, 113, 133, 0)); }
+    .dark .club-beam-g { background: linear-gradient(to bottom, rgba(250, 204, 21, 0.44), rgba(250, 204, 21, 0)); }
+    .dark .club-beam-h { background: linear-gradient(to bottom, rgba(45, 212, 191, 0.48), rgba(45, 212, 191, 0)); }
+    .dark .club-beam-i { background: linear-gradient(to bottom, rgba(167, 139, 250, 0.48), rgba(167, 139, 250, 0)); }
+    .dark .club-beam-j { background: linear-gradient(to bottom, rgba(251, 191, 36, 0.44), rgba(251, 191, 36, 0)); }
+    #club-lights.is-on .club-beam-a { animation: club-sway-a 0.72s ease-in-out forwards; }
+    #club-lights.is-on .club-beam-b { animation: club-sway-b 0.72s ease-in-out 0.02s forwards; }
+    #club-lights.is-on .club-beam-c { animation: club-sway-c 0.72s ease-in-out 0.04s forwards; }
+    #club-lights.is-on .club-beam-d { animation: club-sway-d 0.72s ease-in-out 0.025s forwards; }
+    #club-lights.is-on .club-beam-e { animation: club-sway-e 0.72s ease-in-out 0.05s forwards; }
+    #club-lights.is-on .club-beam-f { animation: club-sway-f 0.72s ease-in-out 0.03s forwards; }
+    #club-lights.is-on .club-beam-g { animation: club-sway-g 0.72s ease-in-out 0.06s forwards; }
+    #club-lights.is-on .club-beam-h { animation: club-sway-h 0.72s ease-in-out 0.035s forwards; }
+    #club-lights.is-on .club-beam-i { animation: club-sway-i 0.72s ease-in-out 0.055s forwards; }
+    #club-lights.is-on .club-beam-j { animation: club-sway-j 0.72s ease-in-out 0.07s forwards; }
+    @keyframes club-sway-a {
+      0% { opacity: 0; transform: rotate(-16deg); }
+      22% { opacity: var(--club-peak); transform: rotate(-6deg); }
+      48% { opacity: var(--club-peak); transform: rotate(18deg); }
+      74% { opacity: var(--club-fade); transform: rotate(-12deg); }
+      100% { opacity: 0; transform: rotate(4deg); }
+    }
+    @keyframes club-sway-b {
+      0% { opacity: 0; transform: rotate(14deg); }
+      22% { opacity: var(--club-peak); transform: rotate(4deg); }
+      50% { opacity: var(--club-peak); transform: rotate(-18deg); }
+      76% { opacity: var(--club-fade); transform: rotate(12deg); }
+      100% { opacity: 0; transform: rotate(-4deg); }
+    }
+    @keyframes club-sway-c {
+      0% { opacity: 0; transform: rotate(-10deg); }
+      22% { opacity: var(--club-peak); transform: rotate(2deg); }
+      46% { opacity: var(--club-peak); transform: rotate(20deg); }
+      72% { opacity: var(--club-fade); transform: rotate(-16deg); }
+      100% { opacity: 0; transform: rotate(6deg); }
+    }
+    @keyframes club-sway-d {
+      0% { opacity: 0; transform: rotate(12deg); }
+      22% { opacity: var(--club-peak); transform: rotate(0deg); }
+      50% { opacity: var(--club-peak); transform: rotate(-20deg); }
+      76% { opacity: var(--club-fade); transform: rotate(14deg); }
+      100% { opacity: 0; transform: rotate(-6deg); }
+    }
+    @keyframes club-sway-e {
+      0% { opacity: 0; transform: rotate(-14deg); }
+      22% { opacity: var(--club-peak); transform: rotate(-2deg); }
+      48% { opacity: var(--club-peak); transform: rotate(16deg); }
+      74% { opacity: var(--club-fade); transform: rotate(-14deg); }
+      100% { opacity: 0; transform: rotate(5deg); }
+    }
+    @keyframes club-sway-f {
+      0% { opacity: 0; transform: rotate(16deg); }
+      22% { opacity: var(--club-peak); transform: rotate(6deg); }
+      50% { opacity: var(--club-peak); transform: rotate(-16deg); }
+      76% { opacity: var(--club-fade); transform: rotate(10deg); }
+      100% { opacity: 0; transform: rotate(-5deg); }
+    }
+    @keyframes club-sway-g {
+      0% { opacity: 0; transform: rotate(-12deg); }
+      22% { opacity: var(--club-peak); transform: rotate(-2deg); }
+      48% { opacity: var(--club-peak); transform: rotate(18deg); }
+      74% { opacity: var(--club-fade); transform: rotate(-14deg); }
+      100% { opacity: 0; transform: rotate(4deg); }
+    }
+    @keyframes club-sway-h {
+      0% { opacity: 0; transform: rotate(15deg); }
+      22% { opacity: var(--club-peak); transform: rotate(5deg); }
+      50% { opacity: var(--club-peak); transform: rotate(-18deg); }
+      76% { opacity: var(--club-fade); transform: rotate(12deg); }
+      100% { opacity: 0; transform: rotate(-5deg); }
+    }
+    @keyframes club-sway-i {
+      0% { opacity: 0; transform: rotate(-18deg); }
+      22% { opacity: var(--club-peak); transform: rotate(-4deg); }
+      46% { opacity: var(--club-peak); transform: rotate(16deg); }
+      72% { opacity: var(--club-fade); transform: rotate(-12deg); }
+      100% { opacity: 0; transform: rotate(6deg); }
+    }
+    @keyframes club-sway-j {
+      0% { opacity: 0; transform: rotate(13deg); }
+      22% { opacity: var(--club-peak); transform: rotate(3deg); }
+      50% { opacity: var(--club-peak); transform: rotate(-20deg); }
+      76% { opacity: var(--club-fade); transform: rotate(11deg); }
+      100% { opacity: 0; transform: rotate(-4deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #club-lights,
+      #club-lights.is-on,
+      #club-lights.is-on .club-beam {
+        animation: none;
+        opacity: 0;
+        visibility: hidden;
+      }
+    }
+    /* Raised secondary-color header bar with a shadow and bottom edge. */
+    .site-header {
+      background-color: #E7ECF3;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .dark .site-header {
+      background-color: #141D2E;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      border-bottom-color: rgba(241, 245, 249, 0.08);
     }
   </style>
 </head>
 <body class="bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink font-sans antialiased overflow-x-hidden selection:bg-accent selection:text-on-accent dark:selection:bg-dark-accent dark:selection:text-dark-on-accent transition-colors duration-200">
   <!-- Cursor-spawned headphones drift across the page without catching pointer events. -->
   <canvas id="headphone-field" aria-hidden="true"></canvas>
+  <!-- Ten overlapping colored club beams sweep during a light/dark theme change. -->
+  <div id="club-lights" aria-hidden="true">
+    <span class="club-rig club-rig-a"><span class="club-beam club-beam-a"></span></span>
+    <span class="club-rig club-rig-b"><span class="club-beam club-beam-b"></span></span>
+    <span class="club-rig club-rig-c"><span class="club-beam club-beam-c"></span></span>
+    <span class="club-rig club-rig-d"><span class="club-beam club-beam-d"></span></span>
+    <span class="club-rig club-rig-e"><span class="club-beam club-beam-e"></span></span>
+    <span class="club-rig club-rig-f"><span class="club-beam club-beam-f"></span></span>
+    <span class="club-rig club-rig-g"><span class="club-beam club-beam-g"></span></span>
+    <span class="club-rig club-rig-h"><span class="club-beam club-beam-h"></span></span>
+    <span class="club-rig club-rig-i"><span class="club-beam club-beam-i"></span></span>
+    <span class="club-rig club-rig-j"><span class="club-beam club-beam-j"></span></span>
+  </div>
   <div class="min-h-screen flex flex-col">
 
     <!-- Sticky header: brand, section links, social links, menu, and theme toggle. -->
-    <header class="w-full bg-canvas/90 dark:bg-dark-canvas/90 backdrop-blur-sm sticky top-0 z-20">
+    <header class="site-header w-full sticky top-0 z-30">
       <div class="max-w-3xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
         <a href="#home" class="shrink-0 whitespace-nowrap font-display font-bold text-base tracking-tight text-ink dark:text-dark-ink hover:text-accent dark:hover:text-dark-accent">
           Daniel Jang
@@ -292,10 +507,10 @@
           <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="hidden sm:inline text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">GitHub</a>
           <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="hidden sm:inline text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">LinkedIn</a>
           <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noreferrer" class="hidden lg:inline text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">Instagram</a>
-          <button id="nav-menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-md text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent hover:bg-secondary-soft dark:hover:bg-dark-secondary">
+          <button id="nav-menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-md text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent hover:bg-canvas dark:hover:bg-dark-canvas">
             <span id="nav-menu-icon" class="material-symbols-outlined text-lg" aria-hidden="true">menu</span>
           </button>
-          <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent hover:bg-secondary-soft dark:hover:bg-dark-secondary">
+          <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent hover:bg-canvas dark:hover:bg-dark-canvas">
             <span id="theme-icon" class="material-symbols-outlined text-lg" aria-hidden="true">dark_mode</span>
           </button>
         </div>
@@ -321,9 +536,12 @@
       <section id="home" data-scroll-section="home" class="w-full bg-canvas dark:bg-dark-canvas overflow-hidden">
         <div class="scroll-panel is-in relative max-w-3xl mx-auto px-5 sm:px-8 pt-12 pb-20 flex flex-col items-start gap-8">
           <div class="relative z-10 flex flex-col gap-3">
-            <h1 class="hero-name w-fit font-display font-bold tracking-tight text-ink dark:text-dark-ink" aria-label="Daniel Jang">
-              <span class="hero-name-accent">D</span><span class="hero-name-rest" data-hero-rest>aniel</span><span class="hero-name-rest" data-hero-rest>&nbsp;</span><span class="hero-name-accent">J</span><span class="hero-name-rest" data-hero-rest>ang</span>
-            </h1>
+            <div class="flex flex-col gap-1 sm:gap-2">
+              <p class="hero-hello font-display text-ink dark:text-dark-ink">Hey, I'm</p>
+              <h1 class="hero-name w-fit font-display font-bold tracking-tight text-ink dark:text-dark-ink" aria-label="Daniel Jang">
+                <span class="hero-name-accent">D</span><span class="hero-name-rest" data-hero-rest>aniel</span><span class="hero-name-rest" data-hero-rest>&nbsp;</span><span class="hero-name-accent">J</span><span class="hero-name-rest" data-hero-rest>ang</span>
+              </h1>
+            </div>
             <p class="font-display text-2xl md:text-3xl font-medium tracking-tight text-accent dark:text-dark-accent">
               What could possibly go wrong?
             </p>
@@ -335,12 +553,13 @@
             Computer Science at the University of Waterloo (2025 – 2030), seeking a Summer 2027 co-op. Focused on cybersecurity, full-stack systems, and thoughtful software.
           </p>
 
+          <!-- Résumé and projects CTAs share the same accent fill and hover ring. -->
           <div class="flex flex-wrap items-center gap-3">
             <a href="docs/Daniel_Jang_Resume.pdf" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-accent dark:bg-dark-accent text-on-accent dark:text-dark-on-accent text-sm font-medium tracking-tight hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent hover:ring-offset-2 hover:ring-offset-canvas dark:hover:ring-offset-dark-canvas">
               <span>View Résumé</span>
               <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_outward</span>
             </a>
-            <a href="#projects" class="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-secondary-soft dark:bg-dark-secondary text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent">
+            <a href="#projects" class="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-accent dark:bg-dark-accent text-on-accent dark:text-dark-on-accent text-sm font-medium tracking-tight hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent hover:ring-offset-2 hover:ring-offset-canvas dark:hover:ring-offset-dark-canvas">
               <span>Jump to projects</span>
               <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_downward</span>
             </a>
@@ -368,7 +587,7 @@
       <!-- About: bio, skills, Spotify, and the collapsible fun-facts list from the previous site. -->
       <section id="about" data-scroll-section="about" class="w-full bg-secondary-soft dark:bg-dark-secondary">
         <div class="scroll-panel max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-6">
-          <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent dark:text-dark-accent">About</h2>
+          <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent">About</h2>
 
           <div class="flex flex-col gap-5 max-w-2xl">
             <p class="text-2xl font-display font-semibold tracking-tight leading-snug text-ink dark:text-dark-ink text-pretty">
@@ -409,7 +628,7 @@
       <!-- Experience: co-op and team roles. -->
       <section id="experience" data-scroll-section="experience" class="w-full bg-canvas dark:bg-dark-canvas">
         <div class="scroll-panel max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-8">
-          <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent dark:text-dark-accent">Experience</h2>
+          <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent">Experience</h2>
 
           <div class="flex flex-col gap-10">
             <article class="flex flex-col gap-2.5">
@@ -418,9 +637,13 @@
                 <span class="font-mono text-xs text-muted dark:text-dark-muted">Sep 2026 – Present · Toronto, ON</span>
               </div>
               <p class="text-sm font-medium text-accent dark:text-dark-accent">Geospatial Web App Developer Co-op</p>
-              <p class="text-base text-muted dark:text-dark-muted leading-relaxed text-pretty">
-                Developed full-stack mapping features with Node.js and SQL behind REST APIs so 100+ engineers and planners can query and manage large transportation datasets across Canadian provinces. Supported the web app migration to Microsoft Azure and managed the cloud environment across Resource Groups, App Services, and Blob Storage while administering the databases in DBeaver to keep the platform fully operational. Automated Illustrator geospatial layering workflows using custom JavaScript scripts that sort and style map layers, reducing manual graphics committee work. Analyzed the overall security of the web platform and strengthened it through URL hardening, token hashing, REST endpoint protection, and input validation to prevent exposure of confidential data.
-              </p>
+              <!-- Role details stay in bullets, with wording close to the resume but not copied. -->
+              <ul class="list-disc pl-5 flex flex-col gap-2 text-base text-muted dark:text-dark-muted leading-relaxed">
+                <li>Built full-stack map tools in Node.js and SQL, with REST APIs that let 100+ engineers and planners search and manage large transportation datasets across Canadian provinces.</li>
+                <li>Helped move the web app onto Microsoft Azure, looking after Resource Groups, App Services, and Blob Storage, and keeping the DBeaver databases running so the platform stayed fully available.</li>
+                <li>Wrote JavaScript scripts that sort and style Illustrator geospatial layers, cutting down the graphics committee’s manual layering work.</li>
+                <li>Reviewed the platform’s security and tightened it with URL hardening, token hashing, REST endpoint protection, and input validation so confidential data stayed protected.</li>
+              </ul>
             </article>
 
             <article class="flex flex-col gap-2.5">
@@ -429,9 +652,11 @@
                 <span class="font-mono text-xs text-muted dark:text-dark-muted">May 2026 – Aug 2026 · Waterloo, ON</span>
               </div>
               <p class="text-sm font-medium text-accent dark:text-dark-accent">Website Developer</p>
-              <p class="text-base text-muted dark:text-dark-muted leading-relaxed text-pretty">
-                Delivered project showcases and interactive graphics with React and TypeScript to present the team’s autonomous and robotic work on the website. Built reusable front-end components with Tailwind CSS and fixed site bugs to make the codebase easier to maintain. Expanded website content with a dynamic blog and coordinated with the marketing subgroup to support student recruitment.
-              </p>
+              <ul class="list-disc pl-5 flex flex-col gap-2 text-base text-muted dark:text-dark-muted leading-relaxed">
+                <li>Shipped project showcases and interactive graphics in React and TypeScript so the site could present the team’s autonomous and robotic work.</li>
+                <li>Created reusable Tailwind CSS components and patched site bugs, which made the codebase easier to maintain.</li>
+                <li>Added a dynamic blog and worked with the marketing subgroup to help with student recruitment.</li>
+              </ul>
             </article>
 
             <article class="flex flex-col gap-2.5">
@@ -440,9 +665,10 @@
                 <span class="font-mono text-xs text-muted dark:text-dark-muted">Nov 2025 – Aug 2026 · Waterloo, ON</span>
               </div>
               <p class="text-sm font-medium text-accent dark:text-dark-accent">Software Member</p>
-              <p class="text-base text-muted dark:text-dark-muted leading-relaxed text-pretty">
-                Analyzed data pipelines in Python and Java to keep software stable during rocket launch operations, and collaborated with teammates to build full-stack ground control software in TypeScript and Python.
-              </p>
+              <ul class="list-disc pl-5 flex flex-col gap-2 text-base text-muted dark:text-dark-muted leading-relaxed">
+                <li>Reviewed Python and Java data pipelines to keep software steady during rocket launch operations.</li>
+                <li>Worked with teammates on full-stack ground control software in TypeScript and Python.</li>
+              </ul>
             </article>
           </div>
         </div>
@@ -452,9 +678,12 @@
       <section id="projects" data-scroll-section="projects" class="w-full bg-navy dark:bg-dark-navy text-navy-ink">
         <div class="scroll-panel max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-8">
           <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent-bright">Projects</h2>
-              <span class="font-mono text-xs text-navy-muted">· Spin platters or tap card</span>
+            <div class="flex flex-col gap-3">
+              <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent-bright">Projects</h2>
+              <p class="inline-flex items-center gap-2 self-start rounded-md bg-navy-inset px-3 py-2 text-sm sm:text-base font-medium text-navy-ink ring-1 ring-accent-bright/50">
+                <span class="material-symbols-outlined text-lg text-accent-bright" aria-hidden="true">album</span>
+                Spin the platters or tap the card to change projects
+              </p>
             </div>
             <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-navy-inset text-navy-ink text-sm font-medium tracking-tight hover:text-accent-bright hover:ring-2 hover:ring-accent-bright">
               <span>More on GitHub</span>
@@ -515,7 +744,7 @@
               </button>
             </div>
 
-            <article id="project-card" role="button" tabindex="0" class="cursor-pointer rounded-md bg-navy p-5 md:p-6 flex flex-col gap-3 group overflow-hidden hover:ring-2 hover:ring-accent-bright">
+            <article id="project-card" role="button" tabindex="0" class="rounded-md bg-navy p-5 md:p-6 flex flex-col gap-3 group overflow-hidden hover:ring-2 hover:ring-accent-bright">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h3 id="project-title" class="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-navy-ink group-hover:text-accent-bright transition-colors">
                   Scout! — Indoor Navigation for the Blind
@@ -539,7 +768,7 @@
       <!-- Contact: email and social channels from the previous site. -->
       <section id="contact" data-scroll-section="contact" class="w-full bg-secondary-soft dark:bg-dark-secondary">
         <div class="scroll-panel max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-6">
-          <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent dark:text-dark-accent">Contact</h2>
+          <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent">Contact</h2>
 
           <div class="flex flex-col gap-5">
             <p class="text-2xl font-display font-semibold tracking-tight text-ink dark:text-dark-ink text-pretty">
@@ -563,10 +792,6 @@
               <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">Instagram · Private account</span>
                 <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent">@dj_jang197 →</span>
-              </a>
-              <a href="https://open.spotify.com/user/31x6uadymxfzvubcd6uhwyifkrmu" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group">
-                <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">Spotify</span>
-                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent">Check out my vibes →</span>
               </a>
             </div>
             <p class="text-sm text-muted dark:text-dark-muted">Other contact methods available on request.</p>
@@ -605,8 +830,24 @@
       } catch (e) {}
       syncIcon();
 
+      var clubLights = document.getElementById('club-lights');
+      var clubLightsTimer = null;
+      // Sweep colored club beams while the theme colors change.
+      function playClubLights() {
+        if (!clubLights || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        clubLights.classList.remove('is-on');
+        void clubLights.offsetWidth;
+        clubLights.classList.add('is-on');
+        if (clubLightsTimer) window.clearTimeout(clubLightsTimer);
+        clubLightsTimer = window.setTimeout(function () {
+          clubLights.classList.remove('is-on');
+          clubLightsTimer = null;
+        }, 900);
+      }
+
       if (toggle) {
         toggle.addEventListener('click', function () {
+          playClubLights();
           root.classList.toggle('dark');
           syncIcon();
           try {
@@ -861,19 +1102,33 @@
         spinDegrees = 0;
       }
 
+      // Spin both platters and advance the card after two full rotations.
+      function spinTick() {
+        angleA += SPIN_STEP;
+        angleB += SPIN_STEP;
+        spinDegrees += SPIN_STEP;
+        if (ringA) ringA.style.transform = 'rotate(' + angleA + 'deg)';
+        if (ringB) ringB.style.transform = 'rotate(' + angleB + 'deg)';
+        if (spinDegrees >= DEGREES_BEFORE_NEXT) renderTrack(1);
+      }
+
+      // Restart the auto-advance countdown from zero while the deck is playing.
+      function resetAutoAdvance() {
+        spinDegrees = 0;
+        if (!spinning) return;
+        if (spinTimer) {
+          clearInterval(spinTimer);
+          spinTimer = null;
+        }
+        spinTimer = setInterval(spinTick, 120);
+      }
+
       // Play spins both platters and advances after two full rotations; pause stops that timer.
       function toggleSpin() {
         spinning = !spinning;
         if (spinIconEl) spinIconEl.textContent = spinning ? 'pause' : 'play_arrow';
         if (spinning) {
-          spinTimer = setInterval(function () {
-            angleA += SPIN_STEP;
-            angleB += SPIN_STEP;
-            spinDegrees += SPIN_STEP;
-            if (ringA) ringA.style.transform = 'rotate(' + angleA + 'deg)';
-            if (ringB) ringB.style.transform = 'rotate(' + angleB + 'deg)';
-            if (spinDegrees >= DEGREES_BEFORE_NEXT) renderTrack(1);
-          }, 120);
+          spinTimer = setInterval(spinTick, 120);
         } else if (spinTimer) {
           clearInterval(spinTimer);
           spinTimer = null;
@@ -898,15 +1153,19 @@
       if (nextBtn) nextBtn.addEventListener('click', function () { renderTrack(1); });
       if (platterB) platterB.addEventListener('click', function () { renderTrack(1); });
       if (spinBtn) spinBtn.addEventListener('click', toggleSpin);
+      // Start the deck spinning so project cards advance unless the user pauses.
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) toggleSpin();
       if (cardEl) {
         cardEl.addEventListener('click', function (e) {
           if (e.target.closest('a')) return;
           renderTrack(1);
+          resetAutoAdvance();
         });
         cardEl.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             renderTrack(1);
+            resetAutoAdvance();
           }
         });
       }
@@ -950,7 +1209,6 @@
           return;
         }
         index = Math.max(0, Math.min(sections.length - 1, index));
-        if (index !== 0) setHeroNameOpen(true);
         scrollLock = true;
         window.scrollTo({
           top: sectionTop(sections[index]),
@@ -992,6 +1250,7 @@
 
       // Measure the hidden name pieces so DJ can expand to the full width of Daniel Jang.
       var heroName = document.querySelector('.hero-name');
+      var heroHello = document.querySelector('.hero-hello');
       var heroRests = Array.prototype.slice.call(document.querySelectorAll('[data-hero-rest]'));
       function measureHeroName() {
         if (!heroName || !heroRests.length) return;
@@ -1013,32 +1272,15 @@
       var heroReady = reduceMotion;
       var heroExpanding = false;
       var heroExpandWaiters = [];
-      var heroLeftTop = false;
-      var heroNameOpen = reduceMotion;
       function finishHeroExpand() {
         if (heroReady) return;
         heroReady = true;
         heroExpanding = false;
-        heroNameOpen = true;
         root.classList.remove('hero-lock');
         root.classList.add('hero-ready');
         var waiters = heroExpandWaiters.slice();
         heroExpandWaiters = [];
         waiters.forEach(function (fn) { fn(); });
-      }
-      function setHeroNameOpen(open) {
-        if (!heroName || reduceMotion) return;
-        if (open) measureHeroName();
-        heroName.classList.toggle('is-open', open);
-        heroNameOpen = open;
-      }
-      // After the first reveal, returning to the top folds Daniel Jang back into DJ.
-      function syncHeroCollapse() {
-        if (!heroReady || reduceMotion || heroExpanding) return;
-        var atTop = window.scrollY <= 2;
-        if (!atTop) heroLeftTop = true;
-        if (atTop && heroLeftTop) setHeroNameOpen(false);
-        else if (!atTop) setHeroNameOpen(true);
       }
       function expandHeroName(done) {
         if (heroReady) {
@@ -1085,21 +1327,27 @@
       function fitHeroIntroSize() {
         if (!heroName || heroName.classList.contains('is-shrunk') || reduceMotion) return;
         var rect = heroName.getBoundingClientRect();
-        var available = Math.max(0, window.innerWidth - rect.left - 24);
+        var available = Math.max(0, window.innerWidth - rect.left - 16);
         var widthAt100 = measureHeroTextWidth(100, false);
         if (!widthAt100 || !available) return;
-        var size = Math.max(72, Math.min(208, (available / widthAt100) * 100 * 0.9));
+        var size = Math.max(96, Math.min(320, (available / widthAt100) * 100 * 0.96));
         var next = size + 'px';
+        var helloSize = Math.max(40, Math.round(size * 0.38)) + 'px';
+        if (heroHello && heroHello.style.getPropertyValue('--hero-hello-size') !== helloSize) {
+          heroHello.style.setProperty('--hero-hello-size', helloSize);
+        }
         if (heroName.style.getPropertyValue('--hero-intro-size') === next) return;
         heroName.style.setProperty('--hero-intro-size', next);
       }
-      // Shrink the name to the usual heading size as soon as the user scrolls.
+      // Shrink the greeting and name to the usual heading size as soon as the user scrolls.
       function shrinkHeroName(done) {
         if (!heroName || reduceMotion) {
+          if (heroHello) heroHello.classList.add('is-shrunk');
           if (heroName) heroName.classList.add('is-shrunk');
           if (done) done();
           return;
         }
+        if (heroHello) heroHello.classList.add('is-shrunk');
         heroName.classList.add('is-shrunk');
         var finished = false;
         function onShrunk(e) {
@@ -1116,6 +1364,7 @@
       fitHeroIntroSize();
       measureHeroName();
       if (reduceMotion && heroName) {
+        if (heroHello) heroHello.classList.add('is-shrunk');
         heroName.classList.add('is-open');
         heroName.classList.add('is-shrunk');
         root.classList.add('hero-ready');
@@ -1135,7 +1384,6 @@
       syncNav();
       window.addEventListener('scroll', function () {
         if (!heroReady && window.scrollY !== 0) window.scrollTo(0, 0);
-        syncHeroCollapse();
         syncPanels();
         syncNav();
       }, { passive: true });
@@ -1214,14 +1462,14 @@
         goToSection(next);
       }, { passive: false });
 
-      // Very faint headphones spawn at the cursor, spin, and drift off-screen.
+      // Faint headsets spawn at the cursor, spin, and drift off-screen.
       (function setupHeadphoneField() {
         if (reduceMotion) return;
         var canvas = document.getElementById('headphone-field');
         if (!canvas || !canvas.getContext) return;
         var ctx = canvas.getContext('2d');
         var particles = [];
-        var maxParticles = 9;
+        var maxParticles = 5;
         var lastSpawnX = null;
         var lastSpawnY = null;
         var lastSpawnAt = 0;
@@ -1241,23 +1489,36 @@
           return getComputedStyle(document.body).color;
         }
 
-        // Draw a small outline headphone centered on the current transform origin.
+        // Draw an outline headset with large ear cups and a boom microphone.
         function drawHeadphone(size) {
-          var band = size * 0.38;
-          ctx.lineWidth = Math.max(1.1, size * 0.055);
+          var bandR = size * 0.40;
+          var bandY = size * 0.02;
+          ctx.lineWidth = Math.max(1.4, size * 0.045);
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
           ctx.beginPath();
-          ctx.arc(0, size * 0.06, band, Math.PI, 0, false);
+          ctx.arc(0, bandY, bandR, Math.PI, 0, false);
+          ctx.stroke();
+          var cupW = size * 0.28;
+          var cupH = size * 0.40;
+          var cupY = bandY + size * 0.02;
+          var leftX = -bandR - cupW * 0.12;
+          var rightX = bandR - cupW * 0.88;
+          roundRect(leftX, cupY, cupW, cupH, cupW * 0.42);
+          roundRect(rightX, cupY, cupW, cupH, cupW * 0.42);
+          var padX = cupW * 0.22;
+          var padY = cupH * 0.18;
+          roundRect(leftX + padX, cupY + padY, cupW - padX * 2, cupH - padY * 2, cupW * 0.28);
+          roundRect(rightX + padX, cupY + padY, cupW - padX * 2, cupH - padY * 2, cupW * 0.28);
+          var boomStartX = leftX + cupW * 0.52;
+          var boomStartY = cupY + cupH * 0.78;
+          ctx.beginPath();
+          ctx.moveTo(boomStartX, boomStartY);
+          ctx.quadraticCurveTo(leftX + cupW * 0.08, cupY + cupH + size * 0.10, leftX + cupW * 0.92, cupY + cupH + size * 0.16);
           ctx.stroke();
           ctx.beginPath();
-          ctx.arc(0, size * 0.06, band * 0.72, Math.PI, 0, false);
+          ctx.ellipse(leftX + cupW * 1.08, cupY + cupH + size * 0.16, size * 0.075, size * 0.046, 0.18, 0, Math.PI * 2);
           ctx.stroke();
-          var cupW = size * 0.16;
-          var cupH = size * 0.28;
-          var cupY = size * 0.02;
-          roundRect(-band - cupW * 0.15, cupY, cupW, cupH, cupW * 0.35);
-          roundRect(band - cupW * 0.85, cupY, cupW, cupH, cupW * 0.35);
         }
 
         function roundRect(x, y, w, h, r) {
@@ -1282,10 +1543,10 @@
             vy: Math.sin(angle) * speed,
             rot: Math.random() * Math.PI * 2,
             vr: (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.7),
-            size: 22 + Math.random() * 16,
+            size: 42 + Math.random() * 22,
             life: 0,
-            maxLife: 2.8 + Math.random() * 1.6,
-            opacity: 0.07 + Math.random() * 0.04
+            maxLife: 3.2 + Math.random() * 1.8,
+            opacity: 0.016 + Math.random() * 0.012
           });
         }
 
@@ -1294,7 +1555,7 @@
           if (lastSpawnX !== null) {
             var dx = x - lastSpawnX;
             var dy = y - lastSpawnY;
-            if ((dx * dx + dy * dy) < 2200 && now - lastSpawnAt < 140) return;
+            if ((dx * dx + dy * dy) < 10000 || now - lastSpawnAt < 340) return;
           }
           lastSpawnX = x;
           lastSpawnY = y;
@@ -1319,7 +1580,7 @@
             var fadeIn = Math.min(1, p.life / 0.35);
             var fadeOut = Math.max(0, 1 - Math.max(0, p.life - p.maxLife + 0.8) / 0.8);
             var alpha = p.opacity * fadeIn * fadeOut;
-            var offscreen = p.x < -40 || p.y < -40 || p.x > window.innerWidth + 40 || p.y > window.innerHeight + 40;
+            var offscreen = p.x < -80 || p.y < -80 || p.x > window.innerWidth + 80 || p.y > window.innerHeight + 80;
             if (p.life < p.maxLife && !offscreen) {
               if (alpha > 0.004) {
                 ctx.save();
