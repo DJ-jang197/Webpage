@@ -7,7 +7,7 @@ Personal portfolio site.
 From this folder:
 
 ```powershell
-python -m http.server 3000
+npx serve .
 ```
 
-Then visit http://localhost:3000/
+Then visit the local address it prints.

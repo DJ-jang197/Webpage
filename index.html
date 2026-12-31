@@ -68,11 +68,11 @@
     }
   </style>
 </head>
-<body class="bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink font-sans antialiased selection:bg-accent selection:text-on-accent transition-colors duration-200">
+<body class="bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink font-sans antialiased overflow-x-hidden selection:bg-accent selection:text-on-accent dark:selection:bg-dark-accent dark:selection:text-dark-on-accent transition-colors duration-200">
   <div class="min-h-screen flex flex-col">
 
     <header class="w-full bg-canvas/90 dark:bg-dark-canvas/90 backdrop-blur-sm sticky top-0 z-20">
-      <div class="max-w-3xl mx-auto px-8 h-20 flex items-center justify-between gap-6">
+      <div class="max-w-3xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
         <a href="#home" class="font-display font-bold text-base tracking-tight text-ink dark:text-dark-ink hover:text-accent dark:hover:text-dark-accent transition-colors">
           Daniel Jang
         </a>
@@ -85,20 +85,34 @@
           <a href="#contact" class="text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">Contact</a>
         </nav>
 
-        <div class="flex items-center gap-4">
-          <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">GitHub</a>
-          <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">LinkedIn</a>
+        <div class="flex items-center gap-3 sm:gap-4">
+          <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="hidden sm:inline text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">GitHub</a>
+          <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="hidden sm:inline text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">LinkedIn</a>
+          <button id="nav-menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-md text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink hover:bg-secondary-soft dark:hover:bg-dark-secondary transition-colors">
+            <span id="nav-menu-icon" class="material-symbols-outlined text-lg" aria-hidden="true">menu</span>
+          </button>
           <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink hover:bg-secondary-soft dark:hover:bg-dark-secondary transition-colors">
             <span id="theme-icon" class="material-symbols-outlined text-lg" aria-hidden="true">dark_mode</span>
           </button>
         </div>
+      </div>
+      <div id="mobile-nav" hidden class="md:hidden">
+        <nav aria-label="Mobile" class="max-w-3xl mx-auto px-5 pb-5 flex flex-col gap-4">
+          <a href="#home" class="text-sm font-medium text-ink dark:text-dark-ink">Home</a>
+          <a href="#about" class="text-sm text-muted dark:text-dark-muted">About</a>
+          <a href="#experience" class="text-sm text-muted dark:text-dark-muted">Experience</a>
+          <a href="#projects" class="text-sm text-muted dark:text-dark-muted">Projects</a>
+          <a href="#contact" class="text-sm text-muted dark:text-dark-muted">Contact</a>
+          <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="text-sm text-muted dark:text-dark-muted">GitHub</a>
+          <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="text-sm text-muted dark:text-dark-muted">LinkedIn</a>
+        </nav>
       </div>
     </header>
 
     <main class="flex-1 w-full flex flex-col">
 
       <section id="home" data-scroll-section="home" class="w-full bg-canvas dark:bg-dark-canvas overflow-hidden">
-        <div class="relative max-w-3xl mx-auto px-8 pt-12 pb-20 flex flex-col items-start gap-8">
+        <div class="relative max-w-3xl mx-auto px-5 sm:px-8 pt-12 pb-20 flex flex-col items-start gap-8">
           <div class="pointer-events-none select-none absolute -right-12 -top-2 w-80 h-80 text-ink dark:text-dark-ink opacity-[0.045] dark:opacity-[0.06]" aria-hidden="true">
             <svg viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full">
               <path d="M44 132v-16a76 76 0 0 1 152 0v16"></path>
@@ -144,7 +158,7 @@
       </section>
 
       <section id="about" data-scroll-section="about" class="w-full bg-secondary-soft dark:bg-dark-secondary">
-        <div class="max-w-3xl mx-auto px-8 py-20 flex flex-col gap-6">
+        <div class="max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-6">
           <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent dark:text-dark-accent">About</h2>
 
           <div class="flex flex-col gap-5 max-w-2xl">
@@ -162,7 +176,7 @@
       </section>
 
       <section id="experience" data-scroll-section="experience" class="w-full bg-canvas dark:bg-dark-canvas">
-        <div class="max-w-3xl mx-auto px-8 py-20 flex flex-col gap-8">
+        <div class="max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-8">
           <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent dark:text-dark-accent">Experience</h2>
 
           <div class="flex flex-col gap-10">
@@ -207,9 +221,9 @@
       </section>
 
       <section id="projects" data-scroll-section="projects" class="w-full bg-navy dark:bg-dark-navy text-navy-ink">
-        <div class="max-w-3xl mx-auto px-8 py-20 flex flex-col gap-8">
-          <div class="flex items-baseline justify-between gap-4">
-            <div class="flex items-center gap-3">
+        <div class="max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-8">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
               <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent-bright">Projects</h2>
               <span class="font-mono text-xs text-navy-muted">· Spin platters or tap card</span>
             </div>
@@ -218,8 +232,8 @@
             </a>
           </div>
 
-          <div class="rounded-md bg-navy-inset p-6 md:p-8 flex flex-col gap-6">
-            <div class="flex items-center justify-between gap-4 font-mono text-xs text-navy-muted pb-2">
+          <div class="rounded-md bg-navy-inset p-4 sm:p-6 md:p-8 flex flex-col gap-6">
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 font-mono text-xs text-navy-muted pb-2">
               <div class="flex items-center gap-2">
                 <span id="deck-ch-a-dot" class="w-2 h-2 rounded-full bg-accent-bright"></span>
                 <span class="text-navy-ink font-medium">CH-A</span>
@@ -234,12 +248,12 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between gap-4 py-2">
-              <button id="platter-a" type="button" aria-label="Previous project platter" class="group relative w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-navy flex items-center justify-center ring-1 ring-navy-muted/25 hover:ring-accent-bright transition-all">
+            <div class="flex items-center justify-between gap-2 sm:gap-4 py-2">
+              <button id="platter-a" type="button" aria-label="Previous project platter" class="group relative shrink-0 w-20 h-20 sm:w-28 sm:h-28 md:w-36 md:h-36 rounded-full bg-navy flex items-center justify-center ring-1 ring-navy-muted/25 hover:ring-accent-bright transition-all">
                 <div id="platter-a-ring" class="absolute inset-2 rounded-full ring-1 ring-navy-muted/25 flex items-start justify-center transition-transform duration-500">
                   <span class="w-1.5 h-3 rounded-sm bg-accent-bright -mt-0.5"></span>
                 </div>
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full ring-1 ring-navy-muted/25 flex items-center justify-center">
+                <div class="w-10 h-10 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full ring-1 ring-navy-muted/25 flex items-center justify-center">
                   <span class="w-3 h-3 rounded-full bg-navy-ink"></span>
                 </div>
                 <span class="sr-only">Previous track</span>
@@ -260,11 +274,11 @@
                 <span class="font-mono text-xs uppercase tracking-widest text-navy-muted">Cue · Sync</span>
               </div>
 
-              <button id="platter-b" type="button" aria-label="Next project platter" class="group relative w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-navy flex items-center justify-center ring-1 ring-navy-muted/25 hover:ring-accent-bright transition-all">
+              <button id="platter-b" type="button" aria-label="Next project platter" class="group relative shrink-0 w-20 h-20 sm:w-28 sm:h-28 md:w-36 md:h-36 rounded-full bg-navy flex items-center justify-center ring-1 ring-navy-muted/25 hover:ring-accent-bright transition-all">
                 <div id="platter-b-ring" class="absolute inset-2 rounded-full ring-1 ring-navy-muted/25 flex items-start justify-center transition-transform duration-500">
                   <span class="w-1.5 h-3 rounded-sm bg-navy-muted -mt-0.5"></span>
                 </div>
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full ring-1 ring-navy-muted/25 flex items-center justify-center">
+                <div class="w-10 h-10 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full ring-1 ring-navy-muted/25 flex items-center justify-center">
                   <span class="w-3 h-3 rounded-full bg-navy-ink"></span>
                 </div>
                 <span class="sr-only">Next track</span>
@@ -291,7 +305,7 @@
       </section>
 
       <section id="contact" data-scroll-section="contact" class="w-full bg-secondary-soft dark:bg-dark-secondary">
-        <div class="max-w-3xl mx-auto px-8 py-20 flex flex-col gap-6">
+        <div class="max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-6">
           <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent dark:text-dark-accent">Contact</h2>
 
           <div class="flex flex-col gap-5">
@@ -300,21 +314,21 @@
             </p>
 
             <div class="flex flex-col gap-2 max-w-lg pt-1">
-              <a href="mailto:d2jang@uwaterloo.ca" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex items-center justify-between gap-4 group transition-all">
+              <a href="mailto:d2jang@uwaterloo.ca" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group transition-all">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted">Email (Preferred)</span>
-                <span class="text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors">d2jang@uwaterloo.ca →</span>
+                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors break-all">d2jang@uwaterloo.ca →</span>
               </a>
-              <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex items-center justify-between gap-4 group transition-all">
+              <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group transition-all">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted">LinkedIn</span>
-                <span class="text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors">Daniel Jang →</span>
+                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors">Daniel Jang →</span>
               </a>
-              <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex items-center justify-between gap-4 group transition-all">
+              <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group transition-all">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted">GitHub</span>
-                <span class="text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors">DJ-jang197 →</span>
+                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors">DJ-jang197 →</span>
               </a>
-              <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex items-center justify-between gap-4 group transition-all">
+              <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group transition-all">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted">Instagram</span>
-                <span class="text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors">@dj_jang197 →</span>
+                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors">@dj_jang197 →</span>
               </a>
             </div>
           </div>
@@ -324,7 +338,7 @@
     </main>
 
     <footer class="w-full bg-canvas dark:bg-dark-canvas">
-      <div class="max-w-3xl mx-auto px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted dark:text-dark-muted">
+      <div class="max-w-3xl mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted dark:text-dark-muted">
         <span>2 Corinthians 5:7 NIV — For we live by faith, not by sight.</span>
         <span>© 2026 Daniel Jang. All rights reserved.</span>
       </div>
@@ -356,6 +370,33 @@
           try {
             localStorage.setItem('dj-theme', root.classList.contains('dark') ? 'dark' : 'light');
           } catch (e) {}
+        });
+      }
+
+      var menuBtn = document.getElementById('nav-menu');
+      var menuIcon = document.getElementById('nav-menu-icon');
+      var mobileNav = document.getElementById('mobile-nav');
+
+      function setMenu(open) {
+        if (!menuBtn || !mobileNav) return;
+        mobileNav.hidden = !open;
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        if (menuIcon) menuIcon.textContent = open ? 'close' : 'menu';
+      }
+
+      if (menuBtn && mobileNav) {
+        menuBtn.addEventListener('click', function () {
+          setMenu(mobileNav.hidden);
+        });
+        mobileNav.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () { setMenu(false); });
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') setMenu(false);
+        });
+        window.addEventListener('resize', function () {
+          if (window.innerWidth >= 768) setMenu(false);
         });
       }
 
