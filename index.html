@@ -137,19 +137,405 @@
     .dark .photo-frame:focus-visible {
       outline-color: #FB923C;
     }
-    /* Selected platter keeps an accent ring so the matching arrow or Space is obvious. */
-    .deck-platter.is-selected {
-      box-shadow: 0 0 0 2px #FB923C;
+    /* DJ console from the previous projects page, recolored to the navy and accent palette. */
+    .mixer-wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+      width: 100%;
+      touch-action: pan-y;
     }
-    .deck-platter-arrow {
-      font-size: 1.35rem;
+    @media (min-width: 960px) {
+      .mixer-wrap {
+        grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.1fr);
+      }
+    }
+    .dj-console {
+      margin: 0 auto;
+      width: 100%;
+      max-width: 760px;
+      padding: 0.7rem 0.8rem 0.95rem;
+      border-radius: 0.5rem;
+      background: #1B2C46;
+      border: 1px solid rgba(154, 168, 189, 0.28);
+      box-shadow: 0 12px 28px rgba(11, 14, 20, 0.28);
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .dark .dj-console {
+      background: #141D2E;
+    }
+    .dj-console__top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      padding: 0.15rem 0.3rem 0.45rem;
+      margin-bottom: 0.4rem;
+      border-bottom: 1px solid rgba(154, 168, 189, 0.2);
+    }
+    .dj-console__badge {
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      color: #9AA8BD;
+    }
+    .dj-console__bpm {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+    }
+    .dj-console__bpm-label {
+      font-size: 0.55rem;
+      letter-spacing: 0.16em;
+      color: #9AA8BD;
+    }
+    .dj-console__bpm-val {
+      font-size: 0.8rem;
+      color: #FB923C;
+      font-weight: 600;
+    }
+    .dj-console__lights {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .dj-led {
+      width: 10px;
+      height: 7px;
+      border-radius: 999px;
+      background: #9AA8BD;
+    }
+    .dj-led--accent { background: #FB923C; }
+    .dj-led--soft { background: #E7ECF3; }
+    .dj-console__platters-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem 0.75rem;
+      padding: 0.25rem 0;
+    }
+    .dj-platter-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .dj-platter-side--right { gap: 0.35rem; }
+    .dj-channel-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 0.25rem 0.2rem;
+      border-radius: 4px;
+      background: #142136;
+      border: 1px solid rgba(154, 168, 189, 0.25);
+    }
+    .dj-vu-seg {
+      width: 7px;
+      height: 4px;
+      border-radius: 1px;
+      background: #1B2C46;
+    }
+    .dj-vu-seg--hot { background: #FB923C; }
+    .dj-micro-faders {
+      display: flex;
+      gap: 5px;
+      align-items: flex-end;
+      margin-top: 0.2rem;
+      height: 28px;
+    }
+    .dj-micro-fader {
+      width: 4px;
+      height: 100%;
+      border-radius: 1px;
+      background: #0B0E14;
+      border: 1px solid rgba(154, 168, 189, 0.3);
+    }
+    .dj-micro-fader--short { height: 65%; }
+    .dj-jog {
+      width: clamp(84px, 18vw, 124px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      touch-action: none;
+    }
+    .dj-jog-platter {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 3px solid #F5F7FA;
+      background: #142136;
+      box-shadow: inset 0 0 0 2px #0B0E14, 0 8px 16px rgba(11, 14, 20, 0.35);
+      display: grid;
+      place-items: center;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .dj-jog:hover .dj-jog-platter,
+    .dj-jog:focus-visible .dj-jog-platter {
+      box-shadow: inset 0 0 0 2px #0B0E14, 0 0 0 2px #FB923C, 0 10px 20px rgba(11, 14, 20, 0.35);
+    }
+    .dj-jog-arrow {
+      font-size: clamp(1.35rem, 5vw, 2rem);
       line-height: 1;
       color: #F5F7FA;
+      pointer-events: none;
     }
-    @media (min-width: 640px) {
-      .deck-platter-arrow {
-        font-size: 1.75rem;
+    .dj-jog.is-spinning .dj-jog-platter {
+      animation: platter-spin 0.55s ease-out;
+    }
+    @keyframes platter-spin {
+      to { transform: rotate(360deg); }
+    }
+    .dj-mixer-core {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.28rem;
+      padding: 0.1rem 0.4rem;
+      min-width: 104px;
+      border-left: 1px solid rgba(154, 168, 189, 0.2);
+      border-right: 1px solid rgba(154, 168, 189, 0.2);
+    }
+    .dj-rail__row {
+      display: flex;
+      gap: 0.45rem;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .dj-knob-col,
+    .dj-knob-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      align-items: center;
+    }
+    .dj-knob-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 5px;
+    }
+    .dj-knob {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #9AA8BD;
+      border: 1px solid #0B0E14;
+    }
+    .dj-knob--lg { width: 16px; height: 16px; }
+    .dj-knob--sm { width: 10px; height: 10px; }
+    .dj-browse {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #142136;
+      border: 2px solid #0B0E14;
+    }
+    .dj-phones-row { display: flex; gap: 5px; }
+    .dj-phone-btn {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #142136;
+      border: 1px solid #FB923C;
+    }
+    .dj-phone-btn--wide { width: 18px; border-radius: 3px; }
+    .dj-faders {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      height: 58px;
+    }
+    .dj-fader {
+      width: 6px;
+      height: 100%;
+      border-radius: 2px;
+      background: #0B0E14;
+      border: 1px solid rgba(154, 168, 189, 0.3);
+      box-shadow: inset 0 -18px 0 rgba(245, 247, 250, 0.12);
+    }
+    .dj-fader--tall { box-shadow: inset 0 -26px 0 rgba(245, 247, 250, 0.14); }
+    .dj-fader--short { height: 70%; }
+    .dj-crossfader {
+      width: 100%;
+      max-width: 88px;
+      height: 10px;
+      border-radius: 2px;
+      background: #0B0E14;
+      border: 1px solid rgba(154, 168, 189, 0.3);
+      position: relative;
+    }
+    .dj-crossfader::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 22px;
+      height: 7px;
+      border-radius: 1px;
+      background: #9AA8BD;
+    }
+    .dj-screen {
+      width: 56px;
+      height: 22px;
+      border-radius: 3px;
+      background: #0B0E14;
+      border: 2px solid #142136;
+    }
+    .dj-mini-pads { display: flex; gap: 4px; }
+    .dj-mini-pad {
+      width: 14px;
+      height: 10px;
+      border-radius: 2px;
+      background: #142136;
+      border: 1px solid #9AA8BD;
+    }
+    .dj-mini-pad--accent { border-color: #FB923C; }
+    .dj-console__dense-row {
+      margin-top: 0.45rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid rgba(154, 168, 189, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .dj-pad-matrix {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .dj-pad {
+      height: 14px;
+      border-radius: 2px;
+      background: #142136;
+      border: 1px solid #9AA8BD;
+    }
+    .dj-pad--accent { border-color: #FB923C; }
+    .dj-pad--wide { grid-column: span 2; }
+    .dj-dense-transport {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+    }
+    .dj-btn {
+      font-size: 0.55rem;
+      letter-spacing: 0.04em;
+      padding: 3px 5px;
+      border-radius: 2px;
+      border: 1px solid rgba(154, 168, 189, 0.3);
+      background: #142136;
+      color: #9AA8BD;
+    }
+    .dj-btn--accent { color: #FB923C; }
+    .dj-dense-pitch-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem 0.75rem;
+    }
+    .dj-pitch-label {
+      font-size: 0.55rem;
+      letter-spacing: 0.12em;
+      color: #9AA8BD;
+    }
+    .dj-pitch-slider {
+      width: 72px;
+      height: 6px;
+      border-radius: 2px;
+      background: #0B0E14;
+      border: 1px solid rgba(154, 168, 189, 0.3);
+      position: relative;
+    }
+    .dj-pitch-slider::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 55%;
+      transform: translate(-50%, -50%);
+      width: 10px;
+      height: 8px;
+      background: #9AA8BD;
+      border-radius: 1px;
+    }
+    .dj-pitch-slider--mirror::after { left: 38%; }
+    .dj-sampler-rail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+    .dj-samp-btn {
+      width: 14px;
+      height: 12px;
+      border-radius: 2px;
+      background: #142136;
+      border: 1px solid #9AA8BD;
+    }
+    .dj-samp-btn--lg { width: 22px; height: 16px; }
+    .dj-console__fx-rack {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.45rem;
+      padding: 0.35rem 0.45rem;
+      border-radius: 4px;
+      background: #142136;
+      border: 1px solid rgba(154, 168, 189, 0.25);
+    }
+    .dj-fx-label {
+      font-size: 0.55rem;
+      letter-spacing: 0.16em;
+      color: #9AA8BD;
+    }
+    .dj-fx-knobs { display: flex; align-items: center; gap: 0.55rem; }
+    .dj-knob--fx { width: 15px; height: 15px; }
+    .dj-fx-meters {
+      display: flex;
+      gap: 4px;
+      align-items: flex-end;
+      height: 18px;
+    }
+    .dj-fx-meter {
+      width: 5px;
+      height: 100%;
+      border-radius: 1px;
+      background: #1B2C46;
+      border: 1px solid rgba(154, 168, 189, 0.3);
+    }
+    .dj-fx-meter--low { height: 55%; }
+    #project-card.is-transitioning {
+      opacity: 0;
+      pointer-events: none;
+    }
+    @media (max-width: 520px) {
+      .dj-console__platters-row { gap: 0.45rem; }
+      .dj-platter-side { display: none; }
+      .dj-mixer-core {
+        width: 100%;
+        max-width: 240px;
+        border-left: none;
+        border-right: none;
       }
+      .dj-pad-matrix { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .dj-jog.is-spinning .dj-jog-platter { animation: none; }
+      #project-card.is-transitioning { opacity: 1; }
     }
     /* Caption sits on the photo with a translucent bar; hidden until hover or focus. */
     .photo-caption {
@@ -471,6 +857,31 @@
         visibility: hidden;
       }
     }
+    /* Shared page width: compact on phones, wider on 16:9 desktops. */
+    .page-shell {
+      width: 100%;
+      max-width: 72rem;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+    }
+    @media (min-width: 640px) {
+      .page-shell {
+        padding-left: 2rem;
+        padding-right: 2rem;
+      }
+    }
+    @media (min-width: 1280px) {
+      .page-shell {
+        max-width: 80rem;
+      }
+    }
+    @media (min-width: 1536px) {
+      .page-shell {
+        max-width: 90rem;
+      }
+    }
     /* Raised secondary-color header bar with a shadow and bottom edge. */
     .site-header {
       background-color: #E7ECF3;
@@ -543,12 +954,13 @@
 
     <!-- Sticky header: brand, section links, social links, menu, and theme toggle. -->
     <header class="site-header w-full sticky top-0 z-30">
-      <div class="max-w-3xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center gap-3 sm:gap-6 md:gap-10">
+      <!-- Full-width bar so 16:9 screens can spread the brand, section links, and icons. -->
+      <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-20 h-16 sm:h-20 flex items-center gap-3 sm:gap-6">
         <a href="#home" class="shrink-0 whitespace-nowrap font-display font-bold text-base tracking-tight text-ink dark:text-dark-ink hover:text-accent dark:hover:text-dark-accent">
           Daniel Jang
         </a>
 
-        <nav aria-label="Primary" class="hidden md:flex items-center gap-4 lg:gap-5">
+        <nav aria-label="Primary" class="hidden md:flex flex-1 items-center justify-center gap-6 lg:gap-8 xl:gap-12">
           <a href="#home" class="text-sm font-medium text-ink dark:text-dark-ink hover:text-accent dark:hover:text-dark-accent">Home</a>
           <a href="#about" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">About</a>
           <a href="#experience" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">Experience</a>
@@ -557,7 +969,7 @@
         </nav>
 
         <!-- Social logos stay grouped on the right, with space after the section links. -->
-        <div class="ml-auto flex items-center gap-1 sm:gap-3">
+        <div class="ml-auto shrink-0 flex items-center gap-1 sm:gap-3">
           <div class="flex items-center gap-0.5 sm:gap-1">
             <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="nav-social" aria-label="GitHub">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2C6.477 2 2 6.486 2 12.021c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.56 9.56 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.025 10.025 0 0 0 22 12.021C22 6.486 17.523 2 12 2z"/></svg>
@@ -579,7 +991,7 @@
       </div>
       <!-- Mobile menu stays in the document and is shown or hidden without leaving a leftover gap. -->
       <div id="mobile-nav" hidden class="md:hidden">
-        <nav aria-label="Mobile" class="max-w-3xl mx-auto px-5 pb-5 flex flex-col gap-4">
+        <nav aria-label="Mobile" class="page-shell pb-5 flex flex-col gap-4">
           <a href="#home" class="text-sm font-medium text-ink dark:text-dark-ink hover:text-accent dark:hover:text-dark-accent">Home</a>
           <a href="#about" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">About</a>
           <a href="#experience" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">Experience</a>
@@ -605,9 +1017,9 @@
 
       <!-- Home: intro, resume CTA, and three photos in a row. -->
       <section id="home" data-scroll-section="home" class="w-full bg-canvas dark:bg-dark-canvas overflow-hidden">
-        <div class="scroll-panel is-in relative max-w-3xl mx-auto px-5 sm:px-8 pt-12 pb-20 flex flex-col items-start gap-8">
-          <div class="relative z-10 flex flex-col gap-3">
-            <div class="flex flex-col gap-1 sm:gap-2">
+        <div class="scroll-panel is-in relative page-shell pt-12 pb-20 flex flex-col items-center text-center gap-8">
+          <div class="relative z-10 flex flex-col items-center gap-3">
+            <div class="flex flex-col items-center gap-1 sm:gap-2">
               <p class="hero-hello font-display text-ink dark:text-dark-ink">Hey, I'm</p>
               <h1 class="hero-name w-fit font-display font-bold tracking-tight text-ink dark:text-dark-ink" aria-label="Daniel Jang">
                 <span class="hero-name-accent">D</span><span class="hero-name-rest" data-hero-rest>aniel</span><span class="hero-name-rest" data-hero-rest>&nbsp;</span><span class="hero-name-accent">J</span><span class="hero-name-rest" data-hero-rest>ang</span>
@@ -619,13 +1031,13 @@
           </div>
 
           <!-- Bio, CTAs, and photos wait until the name has finished expanding. -->
-          <div class="hero-after">
-          <p class="text-lg text-muted dark:text-dark-muted leading-relaxed max-w-xl text-pretty">
+          <div class="hero-after w-full flex flex-col items-center gap-8">
+          <p class="text-lg text-muted dark:text-dark-muted leading-relaxed max-w-2xl text-pretty">
             Computer Science at the University of Waterloo (2025 – 2030), seeking a Summer 2027 co-op. Focused on cybersecurity, full-stack systems, and thoughtful software.
           </p>
 
           <!-- Résumé and projects CTAs share the same accent fill and hover ring. -->
-          <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-wrap items-center justify-center gap-3">
             <a href="docs/Daniel_Jang_Resume.pdf" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-accent dark:bg-dark-accent text-on-accent dark:text-dark-on-accent text-sm font-medium tracking-tight hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent hover:ring-offset-2 hover:ring-offset-canvas dark:hover:ring-offset-dark-canvas">
               <span>View Résumé</span>
               <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_outward</span>
@@ -657,10 +1069,10 @@
 
       <!-- About: bio, skills, Spotify, and the collapsible fun-facts list from the previous site. -->
       <section id="about" data-scroll-section="about" class="w-full bg-secondary-soft dark:bg-dark-secondary">
-        <div class="scroll-panel max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-6">
-          <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent">About</h2>
+        <div class="scroll-panel page-shell py-20 flex flex-col items-center gap-6">
+          <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent text-center">About</h2>
 
-          <div class="flex flex-col gap-5 max-w-2xl">
+          <div class="flex flex-col items-center text-center gap-5 max-w-3xl">
             <p class="text-2xl font-display font-semibold tracking-tight leading-snug text-ink dark:text-dark-ink text-pretty">
               As technology becomes more accessible, the need for secure, thoughtful systems grows.
             </p>
@@ -673,16 +1085,16 @@
             <p class="font-mono text-xs text-ink dark:text-dark-ink leading-relaxed pt-2">
               Java · Python · C · C++ · JavaScript · TypeScript · Ruby · React · Dart · HTML/CSS · SQL · Bash · Linux
             </p>
-            <a href="https://open.spotify.com/user/31x6uadymxfzvubcd6uhwyifkrmu" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 self-start px-4 py-2 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent">
+            <a href="https://open.spotify.com/user/31x6uadymxfzvubcd6uhwyifkrmu" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 self-center px-4 py-2 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent">
               <span>Spotify</span>
               <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_outward</span>
             </a>
-            <div class="flex flex-col gap-3">
-              <button id="fun-facts-toggle" type="button" aria-expanded="false" aria-controls="fun-facts" class="inline-flex items-center gap-2 self-start px-4 py-2 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent">
+            <div class="flex flex-col items-center gap-3 w-full">
+              <button id="fun-facts-toggle" type="button" aria-expanded="false" aria-controls="fun-facts" class="inline-flex items-center gap-2 self-center px-4 py-2 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent">
                 Fun facts
               </button>
               <!-- Hidden until toggled, so the closed state leaves no empty block. -->
-              <ul id="fun-facts" hidden class="flex flex-col gap-2 text-sm text-muted dark:text-dark-muted leading-relaxed">
+              <ul id="fun-facts" hidden class="flex flex-col gap-2 text-sm text-muted dark:text-dark-muted leading-relaxed text-left w-full">
                 <li class="font-medium text-ink dark:text-dark-ink">Here are some fun facts about me!</li>
                 <li>I was born and predominantly raised in Chilliwack, British Columbia. For reference, it is a 1h 22min drive to Vancouver.</li>
                 <li>That being said, my early childhood was in Prince George, British Columbia. For reference, it is a 8h 41min drive to Vancouver.</li>
@@ -698,10 +1110,10 @@
 
       <!-- Experience: co-op and team roles. -->
       <section id="experience" data-scroll-section="experience" class="w-full bg-canvas dark:bg-dark-canvas">
-        <div class="scroll-panel max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-8">
-          <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent">Experience</h2>
+        <div class="scroll-panel page-shell py-20 flex flex-col items-center gap-8">
+          <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent text-center">Experience</h2>
 
-          <div class="flex flex-col gap-10">
+          <div class="flex flex-col gap-10 w-full max-w-5xl">
             <article class="flex flex-col gap-2.5">
               <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                 <h3 class="font-display text-xl font-semibold tracking-tight text-ink dark:text-dark-ink">BA Consulting Group Ltd</h3>
@@ -745,15 +1157,15 @@
         </div>
       </section>
 
-      <!-- Projects: DJ deck controls and a fixed-height project card. -->
+      <!-- Projects: full DJ console with draggable platters and a tap-or-swipe project card. -->
       <section id="projects" data-scroll-section="projects" class="w-full bg-navy dark:bg-dark-navy text-navy-ink">
-        <div class="scroll-panel max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-8">
-          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-            <div class="flex flex-col gap-3">
+        <div class="scroll-panel page-shell py-20 flex flex-col items-center gap-8">
+          <div class="flex flex-col items-center text-center gap-4 w-full">
+            <div class="flex flex-col items-center gap-3">
               <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent-bright">Projects</h2>
-              <p class="inline-flex items-center gap-2 self-start rounded-md bg-navy-inset px-3 py-2 text-sm sm:text-base font-medium text-navy-ink ring-1 ring-accent-bright/50">
+              <p class="inline-flex items-center gap-2 self-center rounded-md bg-navy-inset px-3 py-2 text-sm sm:text-base font-medium text-navy-ink ring-1 ring-accent-bright/50">
                 <span class="material-symbols-outlined text-lg text-accent-bright" aria-hidden="true">album</span>
-                Spin the platters, or select one and use its arrow, click, or Space
+                Tap the project card to go next, or spin the platters
               </p>
             </div>
             <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-navy-inset text-navy-ink text-sm font-medium tracking-tight hover:text-accent-bright hover:ring-2 hover:ring-accent-bright">
@@ -762,62 +1174,110 @@
             </a>
           </div>
 
-          <div class="rounded-md bg-navy-inset p-4 sm:p-6 md:p-8 flex flex-col gap-6">
-            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 font-mono text-xs text-navy-muted pb-2">
-              <div class="flex items-center gap-2">
-                <span id="deck-ch-a-dot" class="w-2 h-2 rounded-full bg-accent-bright"></span>
-                <span class="text-navy-ink font-medium">CH-A</span>
+          <!-- Console and card sit side by side on wide screens, matching the previous projects page. -->
+          <div class="mixer-wrap" data-mixer>
+            <div class="dj-console" aria-label="Interactive decks. Spin the platters to change project.">
+              <div class="dj-console__top-bar">
+                <span class="dj-console__badge">CH-A</span>
+                <div class="dj-console__bpm">
+                  <span class="dj-console__bpm-label">BPM</span>
+                  <span id="deck-bpm" class="dj-console__bpm-val">128.0</span>
+                </div>
+                <div class="dj-console__lights" aria-hidden="true">
+                  <span class="dj-led dj-led--accent"></span>
+                  <span class="dj-led dj-led--soft"></span>
+                  <span class="dj-led"></span>
+                  <span class="dj-led dj-led--accent"></span>
+                </div>
+                <span id="deck-track-num" class="dj-console__badge">01 / 10</span>
+                <span class="dj-console__badge">CH-B</span>
               </div>
-              <div class="flex items-center gap-4">
-                <span id="deck-track-num">TRACK 01 / 10</span>
-                <span id="deck-bpm" class="text-accent-bright font-medium">128.0 BPM</span>
+              <div class="dj-console__platters-row">
+                <div class="dj-platter-side" aria-hidden="true">
+                  <div class="dj-channel-strip">
+                    <span class="dj-vu-seg"></span><span class="dj-vu-seg"></span><span class="dj-vu-seg"></span>
+                    <span class="dj-vu-seg dj-vu-seg--hot"></span><span class="dj-vu-seg"></span>
+                    <div class="dj-micro-faders">
+                      <span class="dj-micro-fader"></span><span class="dj-micro-fader dj-micro-fader--short"></span>
+                    </div>
+                  </div>
+                </div>
+                <!-- Left platter spins or clicks to the previous project. -->
+                <button type="button" class="dj-jog" id="platter-a" data-jog="prev" aria-label="Previous project platter">
+                  <span class="dj-jog-platter"><span class="dj-jog-arrow" aria-hidden="true">‹</span></span>
+                </button>
+                <div class="dj-mixer-core" aria-hidden="true">
+                  <div class="dj-rail__row">
+                    <div class="dj-knob-col">
+                      <span class="dj-knob dj-knob--lg"></span>
+                      <span class="dj-knob"></span>
+                    </div>
+                    <div class="dj-knob-grid">
+                      <span class="dj-knob"></span><span class="dj-knob dj-knob--sm"></span>
+                      <span class="dj-knob dj-knob--sm"></span><span class="dj-knob"></span>
+                    </div>
+                  </div>
+                  <span class="dj-browse"></span>
+                  <div class="dj-phones-row">
+                    <span class="dj-phone-btn"></span><span class="dj-phone-btn dj-phone-btn--wide"></span>
+                  </div>
+                  <div class="dj-faders">
+                    <span class="dj-fader dj-fader--tall"></span><span class="dj-fader"></span><span class="dj-fader dj-fader--short"></span>
+                  </div>
+                  <div class="dj-crossfader"></div>
+                </div>
+                <!-- Right platter spins or clicks to the next project. -->
+                <button type="button" class="dj-jog" id="platter-b" data-jog="next" aria-label="Next project platter">
+                  <span class="dj-jog-platter"><span class="dj-jog-arrow" aria-hidden="true">›</span></span>
+                </button>
+                <div class="dj-platter-side dj-platter-side--right" aria-hidden="true">
+                  <div class="dj-screen"></div>
+                  <div class="dj-mini-pads">
+                    <span class="dj-mini-pad"></span><span class="dj-mini-pad dj-mini-pad--accent"></span><span class="dj-mini-pad"></span>
+                  </div>
+                </div>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="text-navy-ink font-medium">CH-B</span>
-                <span id="deck-ch-b-dot" class="w-2 h-2 rounded-full bg-navy"></span>
+              <div class="dj-console__dense-row" aria-hidden="true">
+                <div class="dj-pad-matrix">
+                  <span class="dj-pad"></span><span class="dj-pad dj-pad--accent"></span><span class="dj-pad"></span><span class="dj-pad"></span>
+                  <span class="dj-pad"></span><span class="dj-pad"></span><span class="dj-pad"></span><span class="dj-pad"></span>
+                  <span class="dj-pad dj-pad--accent"></span><span class="dj-pad"></span><span class="dj-pad"></span><span class="dj-pad"></span>
+                  <span class="dj-pad"></span><span class="dj-pad"></span><span class="dj-pad"></span><span class="dj-pad dj-pad--wide"></span>
+                </div>
+                <div class="dj-dense-transport">
+                  <span class="dj-btn dj-btn--accent">SYNC</span>
+                  <span class="dj-btn dj-btn--accent">CUE</span>
+                  <span class="dj-btn">PLAY</span>
+                  <span class="dj-btn">LOOP</span>
+                  <span class="dj-btn">ROLL</span>
+                  <span class="dj-btn">SLIP</span>
+                  <span class="dj-btn">FLX</span>
+                  <span class="dj-btn">TAP</span>
+                </div>
+                <div class="dj-dense-pitch-row">
+                  <span class="dj-pitch-label">PITCH A</span>
+                  <span class="dj-pitch-slider"></span>
+                  <span class="dj-pitch-label">PITCH B</span>
+                  <span class="dj-pitch-slider dj-pitch-slider--mirror"></span>
+                </div>
+                <div class="dj-sampler-rail">
+                  <span class="dj-samp-btn"></span><span class="dj-samp-btn"></span><span class="dj-samp-btn dj-samp-btn--lg"></span>
+                  <span class="dj-samp-btn"></span><span class="dj-samp-btn"></span><span class="dj-samp-btn"></span>
+                </div>
+              </div>
+              <div class="dj-console__fx-rack" aria-hidden="true">
+                <span class="dj-fx-label">FX</span>
+                <div class="dj-fx-knobs">
+                  <span class="dj-knob dj-knob--fx"></span><span class="dj-knob dj-knob--fx"></span><span class="dj-knob dj-knob--fx"></span>
+                </div>
+                <div class="dj-fx-meters">
+                  <span class="dj-fx-meter"></span><span class="dj-fx-meter dj-fx-meter--low"></span>
+                </div>
+                <span class="dj-fx-label">SEND</span>
               </div>
             </div>
 
-            <div class="flex items-center justify-between gap-2 sm:gap-4 py-2">
-              <!-- Left platter: previous track, marked with a left arrow. -->
-              <button id="platter-a" type="button" aria-label="Previous project platter" aria-pressed="false" class="deck-platter group relative shrink-0 w-20 h-20 sm:w-28 sm:h-28 md:w-36 md:h-36 rounded-full bg-navy flex items-center justify-center ring-1 ring-navy-muted/25 hover:ring-accent-bright transition-all">
-                <div id="platter-a-ring" class="absolute inset-2 rounded-full ring-1 ring-navy-muted/25 flex items-start justify-center transition-transform duration-500">
-                  <span class="w-1.5 h-3 rounded-sm bg-accent-bright -mt-0.5"></span>
-                </div>
-                <div class="w-10 h-10 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full ring-1 ring-navy-muted/25 flex items-center justify-center">
-                  <span class="material-symbols-outlined deck-platter-arrow" aria-hidden="true">arrow_back</span>
-                </div>
-                <span class="sr-only">Previous track</span>
-              </button>
-
-              <div class="flex flex-col items-center gap-3">
-                <div class="flex items-center gap-2">
-                  <button id="deck-prev" type="button" aria-label="Previous project" class="w-10 h-10 rounded-md bg-navy font-mono text-base text-navy-ink hover:bg-accent-bright hover:text-dark-on-accent transition-colors flex items-center justify-center">
-                    ‹
-                  </button>
-                  <button id="deck-spin" type="button" aria-label="Toggle platter spin" class="w-11 h-10 rounded-md bg-accent-bright text-dark-on-accent hover:ring-2 hover:ring-accent-bright hover:ring-offset-2 hover:ring-offset-navy-inset flex items-center justify-center">
-                    <span id="deck-spin-icon" class="material-symbols-outlined text-lg" aria-hidden="true">play_arrow</span>
-                  </button>
-                  <button id="deck-next" type="button" aria-label="Next project" class="w-10 h-10 rounded-md bg-navy font-mono text-base text-navy-ink hover:bg-accent-bright hover:text-dark-on-accent transition-colors flex items-center justify-center">
-                    ›
-                  </button>
-                </div>
-                <span class="font-mono text-xs uppercase tracking-widest text-navy-muted">Cue · Sync</span>
-              </div>
-
-              <!-- Right platter: next track, marked with a right arrow. -->
-              <button id="platter-b" type="button" aria-label="Next project platter" aria-pressed="false" class="deck-platter group relative shrink-0 w-20 h-20 sm:w-28 sm:h-28 md:w-36 md:h-36 rounded-full bg-navy flex items-center justify-center ring-1 ring-navy-muted/25 hover:ring-accent-bright transition-all">
-                <div id="platter-b-ring" class="absolute inset-2 rounded-full ring-1 ring-navy-muted/25 flex items-start justify-center transition-transform duration-500">
-                  <span class="w-1.5 h-3 rounded-sm bg-navy-muted -mt-0.5"></span>
-                </div>
-                <div class="w-10 h-10 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full ring-1 ring-navy-muted/25 flex items-center justify-center">
-                  <span class="material-symbols-outlined deck-platter-arrow" aria-hidden="true">arrow_forward</span>
-                </div>
-                <span class="sr-only">Next track</span>
-              </button>
-            </div>
-
-            <article id="project-card" role="button" tabindex="0" class="rounded-md bg-navy p-5 md:p-6 flex flex-col gap-3 group overflow-hidden hover:ring-2 hover:ring-accent-bright">
+            <article id="project-card" role="button" tabindex="0" class="rounded-md bg-navy-inset p-5 md:p-6 flex flex-col gap-3 group overflow-hidden hover:ring-2 hover:ring-accent-bright transition-opacity duration-200">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h3 id="project-title" class="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-navy-ink group-hover:text-accent-bright transition-colors">
                   Scout! — Indoor Navigation for the Blind
@@ -840,16 +1300,17 @@
 
       <!-- Contact: email and social channels from the previous site. -->
       <section id="contact" data-scroll-section="contact" class="w-full bg-secondary-soft dark:bg-dark-secondary">
-        <div class="scroll-panel max-w-3xl mx-auto px-5 sm:px-8 py-20 flex flex-col gap-6">
-          <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent">Contact</h2>
+        <div class="scroll-panel page-shell py-20 flex flex-col items-center gap-6">
+          <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent text-center">Contact</h2>
 
-          <div class="flex flex-col gap-5">
+          <div class="flex flex-col items-center text-center gap-5 w-full">
             <p class="text-2xl font-display font-semibold tracking-tight text-ink dark:text-dark-ink text-pretty">
               Want to chat about co-op, systems, or a project?
             </p>
             <p class="text-base text-muted dark:text-dark-muted">Click on the names to reach out to me through the channels below.</p>
 
-            <div class="flex flex-col gap-2 max-w-lg pt-1">
+            <!-- Contact cards sit in a centered column so the heading no longer reads left-heavy. -->
+            <div class="flex flex-col gap-2 w-full max-w-2xl pt-1 text-left">
               <a href="mailto:d2jang@uwaterloo.ca" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">Email (Preferred)</span>
                 <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent break-all">d2jang@uwaterloo.ca →</span>
@@ -876,7 +1337,7 @@
 
     <!-- Footer verse and copyright, matching the previous site. -->
     <footer class="w-full bg-canvas dark:bg-dark-canvas">
-      <div class="scroll-panel max-w-3xl mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted dark:text-dark-muted">
+      <div class="scroll-panel page-shell py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted dark:text-dark-muted text-center sm:text-left">
         <span>2 Corinthians 5:7 NIV — For we live by faith, not by sight.</span>
         <span>© 2026 Daniel Jang. All rights reserved.</span>
       </div>
@@ -1087,16 +1548,8 @@
       ];
 
       var idx = 0;
-      var angleA = 0;
-      var angleB = 0;
-      var spinning = false;
-      var spinTimer = null;
-      var spinDegrees = 0;
-      var SPIN_STEP = 12;
-      var DEGREES_BEFORE_NEXT = 720;
+      var deckReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      var ringA = document.getElementById('platter-a-ring');
-      var ringB = document.getElementById('platter-b-ring');
       var trackNumEl = document.getElementById('deck-track-num');
       var bpmEl = document.getElementById('deck-bpm');
       var titleEl = document.getElementById('project-title');
@@ -1105,7 +1558,6 @@
       var descEl = document.getElementById('project-desc');
       var stackEl = document.getElementById('project-stack');
       var actionsEl = document.getElementById('project-actions');
-      var spinIconEl = document.getElementById('deck-spin-icon');
 
       function padTrack(n) {
         return (n < 10 ? '0' : '') + n;
@@ -1113,8 +1565,8 @@
 
       // Write the current track into the card, including optional outbound links.
       function fillTrack(t) {
-        if (trackNumEl) trackNumEl.textContent = 'TRACK ' + padTrack(idx + 1) + ' / ' + padTrack(TRACKS.length);
-        if (bpmEl) bpmEl.textContent = t.bpm;
+        if (trackNumEl) trackNumEl.textContent = padTrack(idx + 1) + ' / ' + padTrack(TRACKS.length);
+        if (bpmEl) bpmEl.textContent = String(t.bpm).replace(/\s*BPM$/i, '');
         if (titleEl) titleEl.textContent = t.title;
         if (dateEl) dateEl.textContent = t.date;
         if (subEl) subEl.textContent = t.subtitle;
@@ -1126,7 +1578,7 @@
             var link = document.createElement('a');
             link.href = action.href;
             link.textContent = action.label;
-            link.className = 'inline-flex items-center px-3 py-1.5 rounded-md bg-navy-inset text-navy-ink text-xs font-medium hover:text-accent-bright hover:ring-2 hover:ring-accent-bright';
+            link.className = 'inline-flex items-center px-3 py-1.5 rounded-md bg-navy text-navy-ink text-xs font-medium hover:text-accent-bright hover:ring-2 hover:ring-accent-bright';
             if (action.href.charAt(0) !== '#') {
               link.target = '_blank';
               link.rel = 'noreferrer';
@@ -1164,56 +1616,11 @@
         cardEl.style.height = max + 'px';
       }
 
-      // Advance or rewind the deck and rotate the matching platter.
-      function renderTrack(delta) {
-        idx = (idx + delta + TRACKS.length) % TRACKS.length;
-        if (delta < 0) angleA -= 90;
-        else if (delta > 0) angleB += 90;
-        if (ringA) ringA.style.transform = 'rotate(' + angleA + 'deg)';
-        if (ringB) ringB.style.transform = 'rotate(' + angleB + 'deg)';
-        fillTrack(TRACKS[idx]);
-        spinDegrees = 0;
-      }
-
-      // Spin both platters and advance the card after two full rotations.
-      function spinTick() {
-        angleA += SPIN_STEP;
-        angleB += SPIN_STEP;
-        spinDegrees += SPIN_STEP;
-        if (ringA) ringA.style.transform = 'rotate(' + angleA + 'deg)';
-        if (ringB) ringB.style.transform = 'rotate(' + angleB + 'deg)';
-        if (spinDegrees >= DEGREES_BEFORE_NEXT) renderTrack(1);
-      }
-
-      // Restart the auto-advance countdown from zero while the deck is playing.
-      function resetAutoAdvance() {
-        spinDegrees = 0;
-        if (!spinning) return;
-        if (spinTimer) {
-          clearInterval(spinTimer);
-          spinTimer = null;
-        }
-        spinTimer = setInterval(spinTick, 120);
-      }
-
-      // Play spins both platters and advances after two full rotations; pause stops that timer.
-      function toggleSpin() {
-        spinning = !spinning;
-        if (spinIconEl) spinIconEl.textContent = spinning ? 'pause' : 'play_arrow';
-        if (spinning) {
-          spinTimer = setInterval(spinTick, 120);
-        } else if (spinTimer) {
-          clearInterval(spinTimer);
-          spinTimer = null;
-        }
-      }
-
-      var prevBtn = document.getElementById('deck-prev');
-      var nextBtn = document.getElementById('deck-next');
+      var mixerEl = document.querySelector('[data-mixer]');
       var platterA = document.getElementById('platter-a');
       var platterB = document.getElementById('platter-b');
-      var spinBtn = document.getElementById('deck-spin');
       var cardEl = document.getElementById('project-card');
+      var projectsSection = document.getElementById('projects');
 
       lockCardHeight();
       window.addEventListener('resize', lockCardHeight);
@@ -1221,98 +1628,200 @@
         document.fonts.ready.then(lockCardHeight);
       }
 
-      if (prevBtn) prevBtn.addEventListener('click', function () { renderTrack(-1); });
-      if (nextBtn) nextBtn.addEventListener('click', function () { renderTrack(1); });
-      if (spinBtn) spinBtn.addEventListener('click', toggleSpin);
-
-      // Selected platter: click still changes the card, then its arrow or Space can do the same.
-      var selectedPlatter = null;
-
-      function setSelectedPlatter(side) {
-        selectedPlatter = side;
-        if (platterA) {
-          platterA.classList.toggle('is-selected', side === 'prev');
-          platterA.setAttribute('aria-pressed', side === 'prev' ? 'true' : 'false');
-        }
-        if (platterB) {
-          platterB.classList.toggle('is-selected', side === 'next');
-          platterB.setAttribute('aria-pressed', side === 'next' ? 'true' : 'false');
-        }
+      // Brief spin on the platter that just changed the track.
+      function spinJog(jogEl) {
+        if (!jogEl) return;
+        jogEl.classList.remove('is-spinning');
+        void jogEl.offsetWidth;
+        jogEl.classList.add('is-spinning');
       }
 
-      function activateSelectedPlatter() {
-        if (selectedPlatter === 'prev') renderTrack(-1);
-        else if (selectedPlatter === 'next') renderTrack(1);
-      }
-
-      function platterFromEventTarget(target) {
-        if (!target || !target.closest) return null;
-        if (target.closest('#platter-a')) return 'prev';
-        if (target.closest('#platter-b')) return 'next';
-        return null;
-      }
-
-      function otherControlHasFocus(target) {
-        if (!target || target === document.body || target === document.documentElement) return false;
-        if (platterFromEventTarget(target)) return false;
-        return !!(target.closest && target.closest('a, button, [role="button"], input, textarea, select'));
-      }
-
-      if (platterA) {
-        platterA.addEventListener('click', function () {
-          setSelectedPlatter('prev');
-          renderTrack(-1);
-        });
-        platterA.addEventListener('focus', function () { setSelectedPlatter('prev'); });
-      }
-      if (platterB) {
-        platterB.addEventListener('click', function () {
-          setSelectedPlatter('next');
-          renderTrack(1);
-        });
-        platterB.addEventListener('focus', function () { setSelectedPlatter('next'); });
-      }
-
-      // Matching arrow or Space uses the selected platter; the other arrow does nothing.
-      window.addEventListener('keydown', function (e) {
-        if (!heroReady || !selectedPlatter) return;
-        var tag = e.target && e.target.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
-        if (e.target && e.target.closest && e.target.closest('#project-card') && (e.key === ' ' || e.key === 'Enter')) return;
-        if (otherControlHasFocus(e.target)) return;
-
-        if (selectedPlatter === 'prev' && e.key === 'ArrowLeft') {
-          e.preventDefault();
-          activateSelectedPlatter();
+      // Fade the card, write the next track, then fade it back in.
+      function transitionTo(nextIndex) {
+        idx = (nextIndex + TRACKS.length) % TRACKS.length;
+        if (!cardEl) {
+          fillTrack(TRACKS[idx]);
           return;
         }
-        if (selectedPlatter === 'next' && e.key === 'ArrowRight') {
-          e.preventDefault();
-          activateSelectedPlatter();
+        cardEl.classList.add('is-transitioning');
+        window.setTimeout(function () {
+          fillTrack(TRACKS[idx]);
+          cardEl.classList.remove('is-transitioning');
+        }, deckReduceMotion ? 0 : 200);
+      }
+
+      function go(delta, jogEl) {
+        spinJog(jogEl);
+        transitionTo(idx + delta);
+      }
+
+      var supportsPointer = 'PointerEvent' in window;
+
+      // Drag around a platter to step tracks; a plain click still counts as one step.
+      function wireJog(jogEl, deltaSign) {
+        if (!jogEl) return;
+        var startAngle = 0;
+        var accumulated = 0;
+        var active = false;
+        var dragMoved = false;
+
+        function angleFromEvent(event) {
+          var rect = jogEl.getBoundingClientRect();
+          var cx = rect.left + rect.width / 2;
+          var cy = rect.top + rect.height / 2;
+          return Math.atan2(event.clientY - cy, event.clientX - cx);
+        }
+
+        function onPointerDown(event) {
+          if (event.button !== 0) return;
+          dragMoved = false;
+          active = true;
+          accumulated = 0;
+          startAngle = angleFromEvent(event);
+          if (supportsPointer && typeof jogEl.setPointerCapture === 'function') {
+            jogEl.setPointerCapture(event.pointerId);
+          }
+        }
+
+        function onPointerMove(event) {
+          if (!active) return;
+          event.preventDefault();
+          var a = angleFromEvent(event);
+          var d = a - startAngle;
+          if (d > Math.PI) d -= Math.PI * 2;
+          if (d < -Math.PI) d += Math.PI * 2;
+          if (Math.abs(d) > 0.03) dragMoved = true;
+          accumulated += d;
+          startAngle = a;
+          var threshold = 0.65;
+          if (accumulated > threshold) {
+            accumulated = 0;
+            go(deltaSign, jogEl);
+          } else if (accumulated < -threshold) {
+            accumulated = 0;
+            go(-deltaSign, jogEl);
+          }
+        }
+
+        function end() {
+          active = false;
+          accumulated = 0;
+        }
+
+        if (supportsPointer) {
+          jogEl.addEventListener('pointerdown', onPointerDown);
+          jogEl.addEventListener('pointermove', onPointerMove, { passive: false });
+          jogEl.addEventListener('pointerup', end);
+          jogEl.addEventListener('pointercancel', end);
+        } else {
+          var mouseDown = false;
+          jogEl.addEventListener('mousedown', function (event) {
+            mouseDown = true;
+            onPointerDown({ button: event.button, pointerId: 1, clientX: event.clientX, clientY: event.clientY });
+          });
+          window.addEventListener('mousemove', function (event) {
+            if (!mouseDown || !active) return;
+            onPointerMove({ clientX: event.clientX, clientY: event.clientY, preventDefault: function () { event.preventDefault(); } });
+          });
+          window.addEventListener('mouseup', function () {
+            if (!mouseDown) return;
+            mouseDown = false;
+            end();
+          });
+        }
+
+        jogEl.addEventListener('click', function (e) {
+          if (dragMoved) {
+            e.preventDefault();
+            dragMoved = false;
+            return;
+          }
+          go(deltaSign, jogEl);
+        });
+      }
+
+      wireJog(platterA, -1);
+      wireJog(platterB, 1);
+
+      // Card tap advances; a horizontal swipe steps forward or back.
+      var cardPointerStartX = null;
+      var cardPointerStartY = null;
+
+      function onCardPointerDown(event) {
+        var target = event.target;
+        if (target && target.closest && target.closest('a, button')) {
+          cardPointerStartX = null;
+          cardPointerStartY = null;
           return;
         }
-        if (e.key === ' ' || e.key === 'Spacebar') {
-          // Keep Space from also firing a native button click and skipping two tracks.
-          e.preventDefault();
-          activateSelectedPlatter();
+        cardPointerStartX = event.clientX;
+        cardPointerStartY = event.clientY;
+      }
+
+      function onCardPointerUp(event) {
+        if (cardPointerStartX == null || cardPointerStartY == null) return;
+        var dx = event.clientX - cardPointerStartX;
+        var dy = event.clientY - cardPointerStartY;
+        cardPointerStartX = null;
+        cardPointerStartY = null;
+
+        if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) go(1, platterB);
+          else go(-1, platterA);
+          return;
         }
-      });
-      // Start the deck spinning so project cards advance unless the user pauses.
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) toggleSpin();
+
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+          go(1, platterB);
+        }
+      }
+
       if (cardEl) {
-        cardEl.addEventListener('click', function (e) {
-          if (e.target.closest('a')) return;
-          renderTrack(1);
-          resetAutoAdvance();
-        });
+        if (supportsPointer) {
+          cardEl.addEventListener('pointerdown', onCardPointerDown);
+          cardEl.addEventListener('pointerup', onCardPointerUp);
+        } else {
+          var cardMouseDown = false;
+          cardEl.addEventListener('mousedown', function (event) {
+            cardMouseDown = true;
+            onCardPointerDown(event);
+          });
+          cardEl.addEventListener('mouseup', function (event) {
+            if (!cardMouseDown) return;
+            cardMouseDown = false;
+            onCardPointerUp(event);
+          });
+          cardEl.addEventListener('mouseleave', function () {
+            cardMouseDown = false;
+            cardPointerStartX = null;
+            cardPointerStartY = null;
+          });
+        }
         cardEl.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            renderTrack(1);
-            resetAutoAdvance();
+            go(1, platterB);
           }
         });
       }
+
+      function projectsAreActive() {
+        if (!projectsSection) return false;
+        if (mixerEl && mixerEl.contains(document.activeElement)) return true;
+        var rect = projectsSection.getBoundingClientRect();
+        return rect.top < window.innerHeight * 0.55 && rect.bottom > window.innerHeight * 0.35;
+      }
+
+      // Left and right arrows step the deck while Projects is on screen.
+      window.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        if (!heroReady || !projectsAreActive()) return;
+        var tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+        e.preventDefault();
+        if (e.key === 'ArrowLeft') go(-1, platterA);
+        else go(1, platterB);
+      });
 
       // Desktop section snap, panel enter/exit, and active nav highlighting.
       var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1467,14 +1976,15 @@
         document.body.removeChild(probe);
         return width;
       }
-      // Size the intro DJ so those two letters fill most of the available width.
+      // Size the intro DJ so those two letters fill most of the centered hero width.
       function fitHeroIntroSize() {
         if (!heroName || heroName.classList.contains('is-shrunk') || reduceMotion) return;
-        var rect = heroName.getBoundingClientRect();
-        var available = Math.max(0, window.innerWidth - rect.left - 16);
+        var panel = heroName.closest('.page-shell') || heroName.parentElement;
+        var panelRect = panel.getBoundingClientRect();
+        var available = Math.max(0, panelRect.width - 32);
         var widthAt100 = measureHeroTextWidth(100, false);
         if (!widthAt100 || !available) return;
-        var size = Math.max(96, Math.min(320, (available / widthAt100) * 100 * 0.96));
+        var size = Math.max(96, Math.min(420, (available / widthAt100) * 100 * 0.96));
         var next = size + 'px';
         var helloSize = Math.max(40, Math.round(size * 0.38)) + 'px';
         if (heroHello && heroHello.style.getPropertyValue('--hero-hello-size') !== helloSize) {
