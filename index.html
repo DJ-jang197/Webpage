@@ -358,6 +358,110 @@
           } catch (e) {}
         });
       }
+
+      var TRACKS = [
+        {
+          title: 'Scout! — Indoor Navigation for the Blind',
+          date: 'Sep 2026',
+          subtitle: '3rd Place at Hackathon',
+          desc: 'An indoor navigation prototype that runs without beacons or installed sensors, treating the phone\u2019s rear camera as a live perception layer. Runs on-device YOLO via ONNX Runtime for obstacles and Google ML Kit for sign reading, escalating to Gemini Flash only when uncertain, with an ARCore build that speaks directions and calls out trip hazards.',
+          stack: 'Kotlin \u00b7 React Native \u00b7 Expo \u00b7 ONNX Runtime \u00b7 YOLO \u00b7 ARCore',
+          bpm: '128.0 BPM'
+        },
+        {
+          title: 'Geospatial Web Mapping & Azure Pipeline',
+          date: 'Sep 2026',
+          subtitle: 'BA Consulting Group Ltd',
+          desc: 'Full-stack mapping features built with Node.js, SQL, and REST APIs for 100+ engineers querying transportation datasets across Canadian provinces. Included Microsoft Azure migration, automated Illustrator geospatial layering, and platform security hardening.',
+          stack: 'Node.js \u00b7 SQL \u00b7 REST APIs \u00b7 Microsoft Azure \u00b7 JavaScript',
+          bpm: '124.0 BPM'
+        },
+        {
+          title: 'Autonomous Robotics Showcase & Blog',
+          date: 'May 2026',
+          subtitle: 'WATonomous',
+          desc: 'Interactive project showcases and reusable front-end architecture in React, TypeScript, and Tailwind CSS to present autonomous robotics engineering alongside a dynamic marketing blog.',
+          stack: 'React \u00b7 TypeScript \u00b7 Tailwind CSS',
+          bpm: '130.0 BPM'
+        }
+      ];
+
+      var idx = 0;
+      var angleA = 0;
+      var angleB = 0;
+      var spinning = false;
+      var spinTimer = null;
+      var spinDegrees = 0;
+      var SPIN_STEP = 12;
+      var DEGREES_BEFORE_NEXT = 720;
+
+      var ringA = document.getElementById('platter-a-ring');
+      var ringB = document.getElementById('platter-b-ring');
+      var trackNumEl = document.getElementById('deck-track-num');
+      var bpmEl = document.getElementById('deck-bpm');
+      var titleEl = document.getElementById('project-title');
+      var dateEl = document.getElementById('project-date');
+      var subEl = document.getElementById('project-subtitle');
+      var descEl = document.getElementById('project-desc');
+      var stackEl = document.getElementById('project-stack');
+      var spinIconEl = document.getElementById('deck-spin-icon');
+
+      function renderTrack(delta) {
+        idx = (idx + delta + TRACKS.length) % TRACKS.length;
+        var t = TRACKS[idx];
+        if (delta < 0) angleA -= 90;
+        else if (delta > 0) angleB += 90;
+        if (ringA) ringA.style.transform = 'rotate(' + angleA + 'deg)';
+        if (ringB) ringB.style.transform = 'rotate(' + angleB + 'deg)';
+        if (trackNumEl) trackNumEl.textContent = 'TRACK 0' + (idx + 1) + ' / 0' + TRACKS.length;
+        if (bpmEl) bpmEl.textContent = t.bpm;
+        if (titleEl) titleEl.textContent = t.title;
+        if (dateEl) dateEl.textContent = t.date;
+        if (subEl) subEl.textContent = t.subtitle;
+        if (descEl) descEl.textContent = t.desc;
+        if (stackEl) stackEl.textContent = t.stack;
+        spinDegrees = 0;
+      }
+
+      function toggleSpin() {
+        spinning = !spinning;
+        if (spinIconEl) spinIconEl.textContent = spinning ? 'pause' : 'play_arrow';
+        if (spinning) {
+          spinTimer = setInterval(function () {
+            angleA += SPIN_STEP;
+            angleB += SPIN_STEP;
+            spinDegrees += SPIN_STEP;
+            if (ringA) ringA.style.transform = 'rotate(' + angleA + 'deg)';
+            if (ringB) ringB.style.transform = 'rotate(' + angleB + 'deg)';
+            if (spinDegrees >= DEGREES_BEFORE_NEXT) renderTrack(1);
+          }, 120);
+        } else if (spinTimer) {
+          clearInterval(spinTimer);
+          spinTimer = null;
+        }
+      }
+
+      var prevBtn = document.getElementById('deck-prev');
+      var nextBtn = document.getElementById('deck-next');
+      var platterA = document.getElementById('platter-a');
+      var platterB = document.getElementById('platter-b');
+      var spinBtn = document.getElementById('deck-spin');
+      var cardEl = document.getElementById('project-card');
+
+      if (prevBtn) prevBtn.addEventListener('click', function () { renderTrack(-1); });
+      if (platterA) platterA.addEventListener('click', function () { renderTrack(-1); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { renderTrack(1); });
+      if (platterB) platterB.addEventListener('click', function () { renderTrack(1); });
+      if (spinBtn) spinBtn.addEventListener('click', toggleSpin);
+      if (cardEl) {
+        cardEl.addEventListener('click', function () { renderTrack(1); });
+        cardEl.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            renderTrack(1);
+          }
+        });
+      }
     })();
   </script>
 </body>
