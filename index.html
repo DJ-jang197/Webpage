@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daniel Jang — Portfolio</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('dj-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F5F7FA',
+            'secondary-soft': '#E7ECF3',
+            'secondary-hover': '#DCE3EE',
+            navy: '#142136',
+            'navy-inset': '#1B2C46',
+            'navy-ink': '#F5F7FA',
+            'navy-muted': '#9AA8BD',
+            ink: '#0F172A',
+            muted: '#475569',
+            accent: '#B43B09',
+            'accent-bright': '#FB923C',
+            'on-accent': '#FFFFFF',
+            'dark-canvas': '#0B0E14',
+            'dark-secondary': '#141D2E',
+            'dark-secondary-hover': '#1B273D',
+            'dark-navy': '#101829',
+            'dark-ink': '#F1F5F9',
+            'dark-muted': '#94A3B8',
+            'dark-accent': '#FB923C',
+            'dark-on-accent': '#0B0E14',
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            sans: ['"Inter"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink font-sans antialiased selection:bg-accent selection:text-on-accent transition-colors duration-200">
+  <div class="min-h-screen flex flex-col">
+
+    <header class="w-full bg-canvas/90 dark:bg-dark-canvas/90 backdrop-blur-sm sticky top-0 z-20">
+      <div class="max-w-3xl mx-auto px-8 h-20 flex items-center justify-between gap-6">
+        <a href="#home" class="font-display font-bold text-base tracking-tight text-ink dark:text-dark-ink hover:text-accent dark:hover:text-dark-accent transition-colors">
+          Daniel Jang
+        </a>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-7">
+          <a href="#home" class="text-sm font-medium text-ink dark:text-dark-ink hover:text-accent dark:hover:text-dark-accent transition-colors">Home</a>
+          <a href="#about" class="text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">About</a>
+          <a href="#experience" class="text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">Experience</a>
+          <a href="#projects" class="text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">Projects</a>
+          <a href="#contact" class="text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">Contact</a>
+        </nav>
+
+        <div class="flex items-center gap-4">
+          <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">GitHub</a>
+          <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="text-sm text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink transition-colors">LinkedIn</a>
+          <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-md text-muted dark:text-dark-muted hover:text-ink dark:hover:text-dark-ink hover:bg-secondary-soft dark:hover:bg-dark-secondary transition-colors">
+            <span id="theme-icon" class="material-symbols-outlined text-lg" aria-hidden="true">dark_mode</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full flex flex-col">
+
+      <section id="home" data-scroll-section="home" class="w-full bg-canvas dark:bg-dark-canvas overflow-hidden">
+        <div class="relative max-w-3xl mx-auto px-8 pt-12 pb-20 flex flex-col items-start gap-8">
+          <div class="pointer-events-none select-none absolute -right-12 -top-2 w-80 h-80 text-ink dark:text-dark-ink opacity-[0.045] dark:opacity-[0.06]" aria-hidden="true">
+            <svg viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full">
+              <path d="M44 132v-16a76 76 0 0 1 152 0v16"></path>
+              <path d="M56 132v-14a64 64 0 0 1 128 0v14" stroke-dasharray="4 6"></path>
+              <rect x="28" y="124" width="32" height="64" rx="12"></rect>
+              <rect x="180" y="124" width="32" height="64" rx="12"></rect>
+              <line x1="60" y1="140" x2="68" y2="140"></line>
+              <line x1="60" y1="172" x2="68" y2="172"></line>
+              <line x1="172" y1="140" x2="180" y2="140"></line>
+              <line x1="172" y1="172" x2="180" y2="172"></line>
+              <circle cx="44" cy="156" r="7"></circle>
+              <circle cx="196" cy="156" r="7"></circle>
+            </svg>
+          </div>
+
+          <div class="relative z-10 flex flex-col gap-3">
+            <h1 class="font-display text-5xl md:text-6xl font-bold tracking-tight leading-tight text-ink dark:text-dark-ink text-balance">
+              Daniel Jang
+            </h1>
+            <p class="font-display text-2xl md:text-3xl font-medium tracking-tight text-accent dark:text-dark-accent">
+              What could possibly go wrong?
+            </p>
+          </div>
+
+          <p class="text-lg text-muted dark:text-dark-muted leading-relaxed max-w-xl text-pretty">
+            Computer Science at the University of Waterloo (2025 – 2030), seeking a Summer 2027 co-op. Focused on cybersecurity, full-stack systems, and thoughtful software.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-6">
+            <a href="docs/Daniel_Jang_Resume.pdf" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-accent dark:bg-dark-accent text-on-accent dark:text-dark-on-accent text-sm font-medium tracking-tight hover:bg-navy dark:hover:bg-dark-ink dark:hover:text-dark-canvas hover:text-navy-ink transition-colors">
+              <span>View Résumé</span>
+              <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_outward</span>
+            </a>
+            <a href="#projects" class="font-mono text-xs uppercase tracking-wider font-medium text-ink dark:text-dark-ink hover:text-accent dark:hover:text-dark-accent transition-colors">
+              Jump to projects →
+            </a>
+          </div>
+
+          <div class="w-full aspect-[16/10] rounded-md bg-secondary-soft dark:bg-dark-secondary flex items-center justify-center p-8 mt-2">
+            <span class="font-mono text-xs uppercase tracking-widest text-muted dark:text-dark-muted">Insert photo here</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="about" data-scroll-section="about" class="w-full bg-secondary-soft dark:bg-dark-secondary">
+        <div class="max-w-3xl mx-auto px-8 py-20 flex flex-col gap-6">
+          <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent dark:text-dark-accent">About</h2>
+
+          <div class="flex flex-col gap-5 max-w-2xl">
+            <p class="text-2xl font-display font-semibold tracking-tight leading-snug text-ink dark:text-dark-ink text-pretty">
+              As technology becomes more accessible, the need for secure, thoughtful systems grows.
+            </p>
+            <p class="text-base text-muted dark:text-dark-muted leading-relaxed text-pretty">
+              I am studying Computer Science at Waterloo with a focus on cybersecurity, alongside strong interests in software development and data science. I thrive in collaborative environments and enjoy challenges that call for both technical rigor and creative problem-solving.
+            </p>
+            <p class="font-mono text-xs text-ink dark:text-dark-ink leading-relaxed pt-2">
+              Java · Python · C · C++ · JavaScript · TypeScript · Ruby · React · Dart · HTML/CSS · SQL · Bash · Linux
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="experience" data-scroll-section="experience" class="w-full bg-canvas dark:bg-dark-canvas">
+        <div class="max-w-3xl mx-auto px-8 py-20 flex flex-col gap-8">
+          <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent dark:text-dark-accent">Experience</h2>
+
+          <div class="flex flex-col gap-10">
+            <article class="flex flex-col gap-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <h3 class="font-display text-xl font-semibold tracking-tight text-ink dark:text-dark-ink">BA Consulting Group Ltd</h3>
+                <span class="font-mono text-xs text-muted dark:text-dark-muted">Sep 2026 – Present · Toronto, ON</span>
+              </div>
+              <p class="text-sm font-medium text-accent dark:text-dark-accent">Geospatial Web App Developer Co-op</p>
+              <p class="text-base text-muted dark:text-dark-muted leading-relaxed text-pretty">
+                Built full-stack mapping features with Node.js, SQL, and REST APIs for 100+ engineers querying transportation datasets across Canadian provinces. Supported migration to Microsoft Azure, automated Illustrator geospatial layering with JavaScript, and hardened platform security via URL hardening, token hashing, and input validation.
+              </p>
+            </article>
+
+            <article class="flex flex-col gap-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <h3 class="font-display text-xl font-semibold tracking-tight text-ink dark:text-dark-ink">WATonomous</h3>
+                <span class="font-mono text-xs text-muted dark:text-dark-muted">May 2026 – Aug 2026 · Waterloo, ON</span>
+              </div>
+              <p class="text-sm font-medium text-accent dark:text-dark-accent">Website Developer</p>
+              <p class="text-base text-muted dark:text-dark-muted leading-relaxed text-pretty">
+                Delivered interactive project showcases in React, TypeScript, and Tailwind CSS to present autonomous robotics work, built reusable front-end components, and launched a dynamic blog with the marketing subgroup.
+              </p>
+            </article>
+
+            <article class="flex flex-col gap-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <h3 class="font-display text-xl font-semibold tracking-tight text-ink dark:text-dark-ink">Waterloo Rocketry</h3>
+                <span class="font-mono text-xs text-muted dark:text-dark-muted">Nov 2025 – Aug 2026 · Waterloo, ON</span>
+              </div>
+              <p class="text-sm font-medium text-accent dark:text-dark-accent">Software Member</p>
+              <p class="text-base text-muted dark:text-dark-muted leading-relaxed text-pretty">
+                Analyzed data pipelines in Python and Java to keep software stable during launch operations, and collaborated on full-stack ground control software in TypeScript and Python.
+              </p>
+            </article>
+          </div>
+
+          <div class="w-full max-w-md aspect-[4/3] rounded-md bg-secondary-soft dark:bg-dark-secondary flex items-center justify-center p-8 mt-2">
+            <span class="font-mono text-xs uppercase tracking-widest text-muted dark:text-dark-muted">Insert photo here</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="projects" data-scroll-section="projects" class="w-full bg-navy dark:bg-dark-navy text-navy-ink">
+        <div class="max-w-3xl mx-auto px-8 py-20 flex flex-col gap-8">
+          <div class="flex items-baseline justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent-bright">Projects</h2>
+              <span class="font-mono text-xs text-navy-muted">· Spin platters or tap card</span>
+            </div>
+            <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="font-mono text-xs text-navy-muted hover:text-navy-ink transition-colors">
+              More on GitHub →
+            </a>
+          </div>
+
+          <div class="rounded-md bg-navy-inset p-6 md:p-8 flex flex-col gap-6">
+            <div class="flex items-center justify-between gap-4 font-mono text-xs text-navy-muted pb-2">
+              <div class="flex items-center gap-2">
+                <span id="deck-ch-a-dot" class="w-2 h-2 rounded-full bg-accent-bright"></span>
+                <span class="text-navy-ink font-medium">CH-A</span>
+              </div>
+              <div class="flex items-center gap-4">
+                <span id="deck-track-num">TRACK 01 / 03</span>
+                <span id="deck-bpm" class="text-accent-bright font-medium">128.0 BPM</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-navy-ink font-medium">CH-B</span>
+                <span id="deck-ch-b-dot" class="w-2 h-2 rounded-full bg-navy"></span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 py-2">
+              <button id="platter-a" type="button" aria-label="Previous project platter" class="group relative w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-navy flex items-center justify-center ring-1 ring-navy-muted/25 hover:ring-accent-bright transition-all">
+                <div id="platter-a-ring" class="absolute inset-2 rounded-full ring-1 ring-navy-muted/25 flex items-start justify-center transition-transform duration-500">
+                  <span class="w-1.5 h-3 rounded-sm bg-accent-bright -mt-0.5"></span>
+                </div>
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full ring-1 ring-navy-muted/25 flex items-center justify-center">
+                  <span class="w-3 h-3 rounded-full bg-navy-ink"></span>
+                </div>
+                <span class="sr-only">Previous track</span>
+              </button>
+
+              <div class="flex flex-col items-center gap-3">
+                <div class="flex items-center gap-2">
+                  <button id="deck-prev" type="button" aria-label="Previous project" class="w-10 h-10 rounded-md bg-navy font-mono text-base text-navy-ink hover:bg-accent-bright hover:text-dark-on-accent transition-colors flex items-center justify-center">
+                    ‹
+                  </button>
+                  <button id="deck-spin" type="button" aria-label="Toggle platter spin" class="w-11 h-10 rounded-md bg-accent-bright text-dark-on-accent hover:bg-navy-ink transition-colors flex items-center justify-center">
+                    <span id="deck-spin-icon" class="material-symbols-outlined text-lg" aria-hidden="true">play_arrow</span>
+                  </button>
+                  <button id="deck-next" type="button" aria-label="Next project" class="w-10 h-10 rounded-md bg-navy font-mono text-base text-navy-ink hover:bg-accent-bright hover:text-dark-on-accent transition-colors flex items-center justify-center">
+                    ›
+                  </button>
+                </div>
+                <span class="font-mono text-xs uppercase tracking-widest text-navy-muted">Cue · Sync</span>
+              </div>
+
+              <button id="platter-b" type="button" aria-label="Next project platter" class="group relative w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-navy flex items-center justify-center ring-1 ring-navy-muted/25 hover:ring-accent-bright transition-all">
+                <div id="platter-b-ring" class="absolute inset-2 rounded-full ring-1 ring-navy-muted/25 flex items-start justify-center transition-transform duration-500">
+                  <span class="w-1.5 h-3 rounded-sm bg-navy-muted -mt-0.5"></span>
+                </div>
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full ring-1 ring-navy-muted/25 flex items-center justify-center">
+                  <span class="w-3 h-3 rounded-full bg-navy-ink"></span>
+                </div>
+                <span class="sr-only">Next track</span>
+              </button>
+            </div>
+
+            <article id="project-card" role="button" tabindex="0" class="cursor-pointer rounded-md bg-navy p-5 md:p-6 flex flex-col gap-3 group">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h3 id="project-title" class="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-navy-ink group-hover:text-accent-bright transition-colors">
+                  Scout! — Indoor Navigation for the Blind
+                </h3>
+                <span id="project-date" class="font-mono text-xs text-navy-muted shrink-0">Sep 2026</span>
+              </div>
+              <p id="project-subtitle" class="text-sm font-medium text-accent-bright">3rd Place at Hackathon</p>
+              <p id="project-desc" class="text-base text-navy-muted leading-relaxed text-pretty">
+                An indoor navigation prototype that runs without beacons or installed sensors, treating the phone’s rear camera as a live perception layer. Runs on-device YOLO via ONNX Runtime for obstacles and Google ML Kit for sign reading, escalating to Gemini Flash only when uncertain, with an ARCore build that speaks directions and calls out trip hazards.
+              </p>
+              <p id="project-stack" class="font-mono text-xs text-navy-ink pt-1">
+                Kotlin · React Native · Expo · ONNX Runtime · YOLO · ARCore
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" data-scroll-section="contact" class="w-full bg-secondary-soft dark:bg-dark-secondary">
+        <div class="max-w-3xl mx-auto px-8 py-20 flex flex-col gap-6">
+          <h2 class="font-mono text-xs uppercase tracking-widest font-medium text-accent dark:text-dark-accent">Contact</h2>
+
+          <div class="flex flex-col gap-5">
+            <p class="text-2xl font-display font-semibold tracking-tight text-ink dark:text-dark-ink text-pretty">
+              Want to chat about co-op, systems, or a project?
+            </p>
+
+            <div class="flex flex-col gap-2 max-w-lg pt-1">
+              <a href="mailto:d2jang@uwaterloo.ca" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex items-center justify-between gap-4 group transition-all">
+                <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted">Email (Preferred)</span>
+                <span class="text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors">d2jang@uwaterloo.ca →</span>
+              </a>
+              <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex items-center justify-between gap-4 group transition-all">
+                <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted">LinkedIn</span>
+                <span class="text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors">Daniel Jang →</span>
+              </a>
+              <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex items-center justify-between gap-4 group transition-all">
+                <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted">GitHub</span>
+                <span class="text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors">DJ-jang197 →</span>
+              </a>
+              <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-1 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex items-center justify-between gap-4 group transition-all">
+                <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted">Instagram</span>
+                <span class="text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent transition-colors">@dj_jang197 →</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="w-full bg-canvas dark:bg-dark-canvas">
+      <div class="max-w-3xl mx-auto px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted dark:text-dark-muted">
+        <span>2 Corinthians 5:7 NIV — For we live by faith, not by sight.</span>
+        <span>© 2026 Daniel Jang. All rights reserved.</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('theme-toggle');
+      var icon = document.getElementById('theme-icon');
+      var root = document.documentElement;
+
+      function syncIcon() {
+        if (!icon) return;
+        icon.textContent = root.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+      }
+
+      try {
+        var saved = localStorage.getItem('dj-theme');
+        if (saved === 'dark') root.classList.add('dark');
+      } catch (e) {}
+      syncIcon();
+
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          root.classList.toggle('dark');
+          syncIcon();
+          try {
+            localStorage.setItem('dj-theme', root.classList.contains('dark') ? 'dark' : 'light');
+          } catch (e) {}
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
