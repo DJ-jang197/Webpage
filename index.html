@@ -105,6 +105,15 @@
       position: relative;
       overflow: hidden;
     }
+    /* Keep About at least one viewport tall below the sticky header so Experience does not peek in when snapped. */
+    #about {
+      min-height: calc(100vh - 4rem);
+    }
+    @media (min-width: 640px) {
+      #about {
+        min-height: calc(100vh - 5rem);
+      }
+    }
     /* Experience stays overflow-visible so the pinned heading can stick while cards slide. */
     #experience {
       overflow: visible;
@@ -173,8 +182,8 @@
     }
     /* Experience cards slide in from the right as the section enters, with no tumble. */
     .scroll-ready #experience .experience-track-wrap {
-      transform: translate3d(calc((1 - var(--enter, 1)) * 18vw), 0, 0);
-      opacity: calc(0.28 + (0.72 * var(--enter, 1)));
+      transform: translate3d(calc((1 - var(--enter, 1)) * 8vw), 0, 0);
+      opacity: calc(0.55 + (0.45 * var(--enter, 1)));
     }
     .scroll-ready #home .scroll-panel,
     .scroll-ready footer .scroll-panel {
@@ -289,10 +298,23 @@
       gap: 1.25rem;
     }
     .experience-track-wrap {
+      position: relative;
       width: 100%;
       min-height: 0;
       overflow: hidden;
       flex: 1;
+    }
+    .experience-arrow {
+      position: absolute;
+      top: 50%;
+      z-index: 2;
+      transform: translateY(-50%);
+    }
+    .experience-arrow--previous {
+      left: 0.5rem;
+    }
+    .experience-arrow--next {
+      right: 0.5rem;
     }
     .experience-track {
       display: flex;
@@ -306,7 +328,7 @@
       max-width: none;
       height: 100%;
       overflow: hidden;
-      padding: clamp(1.35rem, 2.6vw, 2.6rem) clamp(1.35rem, 3vw, 2.8rem);
+      padding: clamp(1.35rem, 2.6vw, 2.6rem) clamp(3.5rem, 4.5vw, 4.5rem);
       border-radius: 0.65rem;
       background: #D3DCE8;
       opacity: calc(0.42 + (0.58 * var(--card-on, 1)));
@@ -338,8 +360,14 @@
       }
       .experience-card {
         flex-basis: 100%;
-        padding: 1rem 1.05rem 1.1rem;
+        padding: 1rem 3.5rem 1.1rem;
         gap: 0.55rem;
+      }
+      .experience-arrow--previous {
+        left: 0.25rem;
+      }
+      .experience-arrow--next {
+        right: 0.25rem;
       }
       .experience-card ul {
         font-size: 0.94rem;
@@ -353,7 +381,7 @@
         gap: 0.85rem;
       }
       .experience-card {
-        padding: 1rem 1.1rem 1.1rem;
+        padding: 1rem clamp(3.5rem, 4.5vw, 4.5rem) 1.1rem;
       }
       .experience-card ul {
         font-size: 0.95rem;
@@ -384,6 +412,9 @@
       transform: none;
       opacity: 1;
     }
+    #experience.experience-stack .experience-arrow {
+      display: none;
+    }
     @media (prefers-reduced-motion: reduce) {
       .scroll-ready #experience {
         height: auto;
@@ -396,6 +427,9 @@
       .experience-track {
         flex-direction: column;
         transform: none;
+      }
+      #experience .experience-arrow {
+        display: none;
       }
       .experience-card {
         flex-basis: auto;
@@ -446,6 +480,68 @@
     html, body, a, button, input, textarea, select, [role="button"], .photo-frame, #project-card,
     a *, button * {
       cursor: crosshair !important;
+    }
+    /* Shared button, icon-button, and link-card tokens (hero CTAs excepted). */
+    :root {
+      --btn-bg: #F5F7FA;
+      --btn-fg: #0F172A;
+      --btn-accent: #B43B09;
+      --btn-border: rgba(15, 23, 42, 0.14);
+      --btn-radius: 0.375rem;
+      --btn-height: 2.75rem;
+    }
+    .dark {
+      --btn-bg: #0B0E14;
+      --btn-fg: #F1F5F9;
+      --btn-accent: #FB923C;
+      --btn-border: rgba(241, 245, 249, 0.16);
+    }
+    .ui-btn,
+    .ui-icon-btn,
+    .ui-card-link {
+      border: 0;
+      border-radius: var(--btn-radius);
+      background-color: var(--btn-bg);
+      color: var(--btn-fg);
+      box-shadow: inset 0 0 0 1px var(--btn-border);
+    }
+    .ui-btn:hover,
+    .ui-icon-btn:hover,
+    .ui-card-link:hover {
+      color: var(--btn-accent);
+      box-shadow: 0 0 0 2px var(--btn-accent);
+    }
+    .ui-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: var(--btn-height);
+      padding: 0 1.25rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+    }
+    .ui-btn .material-symbols-outlined {
+      font-size: 1rem;
+      width: auto;
+      height: auto;
+    }
+    .ui-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--btn-height);
+      height: var(--btn-height);
+      padding: 0;
+      flex: 0 0 auto;
+    }
+    .ui-icon-btn .material-symbols-outlined {
+      font-size: 1.25rem;
+      width: auto;
+      height: auto;
     }
     /* Shared accent hover and keyboard focus for links and buttons in both themes. */
     a, button, [role="button"] {
@@ -1107,12 +1203,12 @@
     }
     /* Extremely faint club spotlights sweep while the theme is switching. Light mode uses multiply so a hint of color still shows on the pale canvas. */
     :root {
-      --club-peak: 0.2;
-      --club-fade: 0.14;
+      --club-peak: 0.3;
+      --club-fade: 0.24;
     }
     .dark {
-      --club-peak: 0.16;
-      --club-fade: 0.11;
+      --club-peak: 0.26;
+      --club-fade: 0.21;
     }
     #club-lights {
       position: fixed;
@@ -1441,7 +1537,7 @@
                 </button>
               </div>
             </div>
-            <p class="hero-tagline font-display text-2xl md:text-3xl font-medium tracking-tight text-accent dark:text-dark-accent">
+            <p class="hero-tagline font-display text-2xl font-semibold tracking-tight leading-snug text-accent dark:text-dark-accent text-pretty">
               What could possibly go wrong?
             </p>
           </div>
@@ -1505,7 +1601,7 @@
             <p class="reveal-copy text-base text-muted dark:text-dark-muted leading-relaxed text-pretty" style="--reveal-delay: 0.2s">
               I thrive in collaborative environments and am motivated by challenges that require both technical expertise and creative problem-solving.
             </p>
-            <a href="https://open.spotify.com/user/31x6uadymxfzvubcd6uhwyifkrmu" target="_blank" rel="noopener noreferrer" class="reveal-item inline-flex items-center gap-2 self-start px-5 py-3 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent" style="--reveal-delay: 0.3">
+            <a href="https://open.spotify.com/user/31x6uadymxfzvubcd6uhwyifkrmu" target="_blank" rel="noopener noreferrer" class="reveal-item ui-btn self-start" style="--reveal-delay: 0.3">
               <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="9.5"></circle>
                 <path d="M6.7 9.4c3.7-1.1 7.7-.6 10.9 1.1M7.5 12.1c2.9-.8 6.1-.4 8.8 1M8.3 14.8c2.1-.5 4.4-.2 6.4.7"></path>
@@ -1514,7 +1610,7 @@
               <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_outward</span>
             </a>
             <div class="reveal-item flex flex-col items-start gap-3 w-full" style="--reveal-delay: 0.34">
-              <button id="fun-facts-toggle" type="button" aria-expanded="false" aria-controls="fun-facts" class="inline-flex items-center gap-2 self-start px-5 py-3 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent">
+              <button id="fun-facts-toggle" type="button" aria-expanded="false" aria-controls="fun-facts" class="ui-btn self-start">
                 Fun Facts!
               </button>
               <!-- Hidden until toggled, so the closed state leaves no empty block. -->
@@ -1542,7 +1638,10 @@
           <h2 class="reveal-heading font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent"><span class="reveal-heading-text">Experience</span></h2>
 
           <div class="experience-track-wrap">
-          <div class="experience-track">
+          <button class="experience-arrow experience-arrow--previous ui-icon-btn" type="button" data-experience-step="-1" aria-label="Previous experience card" aria-controls="experience-track">
+            <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+          </button>
+          <div id="experience-track" class="experience-track">
             <article class="experience-card flex flex-col gap-3 md:gap-4">
               <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                 <h3 class="font-display text-xl font-semibold tracking-tight text-ink dark:text-dark-ink">BA Consulting Group Ltd</h3>
@@ -1583,6 +1682,9 @@
               </ul>
             </article>
           </div>
+          <button class="experience-arrow experience-arrow--next ui-icon-btn" type="button" data-experience-step="1" aria-label="Next experience card" aria-controls="experience-track">
+            <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+          </button>
           </div>
         </div>
         </div>
@@ -1592,23 +1694,21 @@
       <section id="projects" data-scroll-section="projects" class="w-full bg-navy dark:bg-dark-navy text-navy-ink">
         <!-- Soft spotlight sits behind the Projects console and follows scroll. -->
         <span class="section-spotlight" aria-hidden="true"></span>
-        <div class="scroll-panel page-shell py-20 flex flex-col items-start gap-8">
-          <div class="flex flex-col items-start text-left gap-4 w-full">
-            <div class="flex flex-col items-start gap-3">
-              <h2 class="reveal-heading font-display text-4xl md:text-5xl font-bold tracking-tight text-accent-bright"><span class="reveal-heading-text">Projects</span></h2>
-              <p class="reveal-copy inline-flex items-center gap-2 self-start rounded-md bg-navy-inset px-3 py-2 text-sm sm:text-base font-medium text-navy-ink ring-1 ring-accent-bright/50" style="--reveal-delay: 0.08s">
-                <span class="material-symbols-outlined text-lg text-accent-bright" aria-hidden="true">album</span>
-                Tap the project card to go next, or spin the platters
-              </p>
-            </div>
-            <a href="https://github.com/DJ-jang197" target="_blank" rel="noopener noreferrer" class="reveal-item inline-flex items-center gap-2 px-4 py-2 rounded-md bg-navy-inset text-navy-ink text-sm font-medium tracking-tight hover:text-accent-bright hover:ring-2 hover:ring-accent-bright" style="--reveal-delay: 0.12">
+        <div class="scroll-panel page-shell py-20 flex flex-col items-start gap-6">
+          <h2 class="reveal-heading font-display text-4xl md:text-5xl font-bold tracking-tight text-accent-bright"><span class="reveal-heading-text">Projects</span></h2>
+
+          <div class="flex flex-col items-start text-left gap-5 w-full">
+            <p class="reveal-copy text-2xl font-display font-semibold tracking-tight leading-snug text-navy-ink text-pretty" style="--reveal-delay: 0.08s">
+              Tap the project card to go next, or spin the platters
+            </p>
+            <a href="https://github.com/DJ-jang197" target="_blank" rel="noopener noreferrer" class="reveal-item ui-btn self-start" style="--reveal-delay: 0.12">
               <span>More on GitHub</span>
               <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_outward</span>
             </a>
           </div>
 
           <!-- Console and card sit side by side on wide screens, matching the previous projects page. -->
-          <div class="reveal-item mixer-wrap" data-mixer style="--reveal-delay: 0.16">
+          <div class="reveal-item mixer-wrap mt-2" data-mixer style="--reveal-delay: 0.16">
             <div class="dj-console" aria-label="Interactive decks. Spin the platters to change project.">
               <div class="dj-console__top-bar">
                 <span class="dj-console__badge">CH-A</span>
@@ -1725,7 +1825,7 @@
                 Kotlin · React Native · Expo · ONNX Runtime · YOLO · ARCore
               </p>
               <!-- Reserved action row keeps the card height stable when a track has no outbound links. -->
-              <div id="project-actions" class="flex flex-wrap gap-2 min-h-10"></div>
+              <div id="project-actions" class="flex flex-wrap gap-2 min-h-11"></div>
             </article>
           </div>
         </div>
@@ -1739,28 +1839,28 @@
           <h2 class="reveal-heading font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent"><span class="reveal-heading-text">Contact</span></h2>
 
           <div class="flex flex-col items-start text-left gap-5 w-full">
-            <p class="reveal-copy text-2xl font-display font-semibold tracking-tight text-ink dark:text-dark-ink text-pretty" style="--reveal-delay: 0.08s">
+            <p class="reveal-copy text-2xl font-display font-semibold tracking-tight leading-snug text-ink dark:text-dark-ink text-pretty" style="--reveal-delay: 0.08s">
               Want to chat about co-op, systems, or a project?
             </p>
-            <p class="reveal-copy text-base text-muted dark:text-dark-muted" style="--reveal-delay: 0.12s">Click on the names to reach out to me through the channels below.</p>
+            <p class="reveal-copy text-base text-muted dark:text-dark-muted leading-relaxed text-pretty" style="--reveal-delay: 0.12s">Click on the names to reach out to me through the channels below.</p>
 
             <!-- Contact cards span the full shell so the 16:9 sides stay filled. -->
             <div class="flex flex-col gap-2 w-full pt-1 text-left">
-              <a href="mailto:fordanjang@gmail.com" class="reveal-item rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group" style="--reveal-delay: 0.16">
+              <a href="mailto:fordanjang@gmail.com" class="reveal-item ui-card-link px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group" style="--reveal-delay: 0.16">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">Email (Preferred)</span>
-                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent break-all">d2jang@uwaterloo.ca →</span>
+                <span class="inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent break-all" aria-label="d2jang@uwaterloo.ca">d2jang@uwaterloo.ca<span class="material-symbols-outlined text-base shrink-0" aria-hidden="true">arrow_outward</span></span>
               </a>
-              <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noopener noreferrer" class="reveal-item rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group" style="--reveal-delay: 0.22">
+              <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noopener noreferrer" class="reveal-item ui-card-link px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group" style="--reveal-delay: 0.22">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">LinkedIn</span>
-                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent">Daniel Jang →</span>
+                <span class="inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent" aria-label="Daniel Jang">Daniel Jang<span class="material-symbols-outlined text-base shrink-0" aria-hidden="true">arrow_outward</span></span>
               </a>
-              <a href="https://github.com/DJ-jang197" target="_blank" rel="noopener noreferrer" class="reveal-item rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group" style="--reveal-delay: 0.28">
+              <a href="https://github.com/DJ-jang197" target="_blank" rel="noopener noreferrer" class="reveal-item ui-card-link px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group" style="--reveal-delay: 0.28">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">GitHub</span>
-                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent">DJ-jang197 →</span>
+                <span class="inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent" aria-label="DJ-jang197">DJ-jang197<span class="material-symbols-outlined text-base shrink-0" aria-hidden="true">arrow_outward</span></span>
               </a>
-              <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noopener noreferrer" class="reveal-item rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group" style="--reveal-delay: 0.34">
+              <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noopener noreferrer" class="reveal-item ui-card-link px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group" style="--reveal-delay: 0.34">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">Instagram · Private account</span>
-                <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent">@dj_jang197 →</span>
+                <span class="inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent" aria-label="@dj_jang197">@dj_jang197<span class="material-symbols-outlined text-base shrink-0" aria-hidden="true">arrow_outward</span></span>
               </a>
             </div>
             <p class="reveal-copy text-sm text-muted dark:text-dark-muted" style="--reveal-delay: 0.4s">Other contact methods available on request.</p>
@@ -1780,7 +1880,7 @@
 
   </div>
 
-  <!-- Page behavior: theme, menu, fun facts, photo captions, deck, and section scrolling. -->
+  <!-- Page behavior: theme, menu, Fun Facts!, photo captions, deck, and section scrolling. -->
   <script>
     (function () {
       // Theme toggle: persist light/dark in localStorage under dj-theme.
@@ -1855,7 +1955,7 @@
         });
       }
 
-      // Fun facts stay collapsed until the About button is pressed.
+      // Fun Facts! stay collapsed until the About button is pressed.
       var factsBtn = document.getElementById('fun-facts-toggle');
       var factsList = document.getElementById('fun-facts');
       if (factsBtn && factsList) {
@@ -1864,7 +1964,7 @@
           factsList.hidden = !open;
           root.classList.toggle('facts-open', open);
           factsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-          factsBtn.textContent = open ? 'Hide fun facts' : 'Fun facts';
+          factsBtn.textContent = open ? 'Hide Fun Facts' : 'Fun Facts!';
           if (typeof syncPanels === 'function') syncPanels();
           else if (typeof syncLetters === 'function') syncLetters();
         });
@@ -2016,8 +2116,15 @@
           (t.actions || []).forEach(function (action) {
             var link = document.createElement('a');
             link.href = action.href;
-            link.textContent = action.label;
-            link.className = 'inline-flex items-center px-3 py-1.5 rounded-md bg-navy text-navy-ink text-xs font-medium hover:text-accent-bright hover:ring-2 hover:ring-accent-bright';
+            link.className = 'ui-btn';
+            var labelEl = document.createElement('span');
+            labelEl.textContent = action.label;
+            link.appendChild(labelEl);
+            var arrowEl = document.createElement('span');
+            arrowEl.className = 'material-symbols-outlined text-base';
+            arrowEl.setAttribute('aria-hidden', 'true');
+            arrowEl.textContent = action.href.charAt(0) === '#' ? 'arrow_upward' : 'arrow_outward';
+            link.appendChild(arrowEl);
             if (action.href.charAt(0) !== '#') {
               link.target = '_blank';
               link.rel = 'noopener noreferrer';
@@ -2254,9 +2361,15 @@
       // Left and right arrows step the deck while Projects is on screen.
       window.addEventListener('keydown', function (e) {
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-        if (!heroReady || !projectsAreActive()) return;
+        if (!heroReady) return;
         var tag = e.target && e.target.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+        if (experienceIsActive()) {
+          e.preventDefault();
+          goToExperienceCard(experienceActiveIndex + (e.key === 'ArrowRight' ? 1 : -1));
+          return;
+        }
+        if (!projectsAreActive()) return;
         e.preventDefault();
         if (e.key === 'ArrowLeft') go(-1, platterA);
         else go(1, platterB);
@@ -2268,6 +2381,7 @@
       var sections = Array.prototype.slice.call(document.querySelectorAll('[data-scroll-section]'));
       var panels = Array.prototype.slice.call(document.querySelectorAll('.scroll-panel'));
       var scrollLock = false;
+      var experienceActiveIndex = 0;
 
       function headerHeight() {
         return headerEl ? headerEl.offsetHeight : 0;
@@ -2315,7 +2429,7 @@
       // Split readable copy into letters so scroll can reveal them one at a time.
       var letterBlocks = [];
       function splitLetterBlock(block) {
-        if (!block || block.dataset.letterSplit === '1') return;
+        if (!block || block.dataset.letterSplit === '1' || block.classList.contains('material-symbols-outlined')) return;
         var label = block.textContent.replace(/\s+/g, ' ').trim();
         if (label && !block.getAttribute('aria-label')) block.setAttribute('aria-label', label);
         var index = 0;
@@ -2356,7 +2470,7 @@
       }
       function prepareLetterReveals() {
         if (reduceMotion) return;
-        document.querySelectorAll('.reveal-heading-text, .reveal-copy, #experience h3, #experience article > p, #experience li, #contact .reveal-item span, #fun-facts li').forEach(splitLetterBlock);
+        document.querySelectorAll('.reveal-heading-text, .reveal-copy, #experience h3, #experience article > p, #experience li, #contact .reveal-item > span, #fun-facts li').forEach(splitLetterBlock);
       }
       // Home letters cascade after the DJ name opens; later letters follow scroll.
       function cascadeHomeLetters() {
@@ -2463,6 +2577,7 @@
         section.classList.toggle('experience-stack', needsStack && !reduceMotion);
         if (reduceMotion || needsStack) {
           section.style.setProperty('--exp-shift', '0');
+          experienceActiveIndex = 0;
           cards.forEach(function (card) {
             card.style.setProperty('--card-on', '1');
           });
@@ -2473,6 +2588,7 @@
         var progress = clamp01((headerHeight() - section.getBoundingClientRect().top) / travel);
         // Hold each fully shown card for a short scroll, then slide to the next one.
         var slide = experienceSlideProgress(progress, cards.length);
+        experienceActiveIndex = Math.round(slide);
         // Use layout offsets so card scale does not shrink the sideways travel.
         var last = cards[cards.length - 1];
         var maxShift = last ? Math.max(0, last.offsetLeft + last.offsetWidth - wrap.clientWidth) : 0;
@@ -2487,23 +2603,72 @@
       // Keep BA still for a moment after Experience opens, then pause briefly on each full card.
       function experienceSlideProgress(raw, count) {
         if (count < 2) return 0;
-        var startHold = 0.11;
-        var cardHold = 0.1;
-        var endHold = 0.11;
-        var holdSum = startHold + endHold + cardHold * Math.max(0, count - 2);
-        var slideEach = (1 - holdSum) / (count - 1);
+        var timing = experienceTiming(count);
         var t = raw;
-        if (t <= startHold) return 0;
-        t -= startHold;
+        if (t <= timing.startHold) return 0;
+        t -= timing.startHold;
         for (var i = 0; i < count - 1; i++) {
-          if (t <= slideEach) return i + (slideEach ? t / slideEach : 1);
-          t -= slideEach;
-          var hold = i === count - 2 ? endHold : cardHold;
+          if (t <= timing.slideEach) return i + (timing.slideEach ? t / timing.slideEach : 1);
+          t -= timing.slideEach;
+          var hold = i === count - 2 ? timing.endHold : timing.cardHold;
           if (t <= hold) return i + 1;
           t -= hold;
         }
         return count - 1;
       }
+
+      function experienceTiming(count) {
+        var startHold = 0.11;
+        var cardHold = 0.1;
+        var endHold = 0.11;
+        var holdSum = startHold + endHold + cardHold * Math.max(0, count - 2);
+        return {
+          startHold: startHold,
+          cardHold: cardHold,
+          endHold: endHold,
+          slideEach: (1 - holdSum) / (count - 1)
+        };
+      }
+
+      function experienceCardProgress(index, count) {
+        var timing = experienceTiming(count);
+        var hold = index === count - 1 ? timing.endHold : timing.cardHold;
+        return timing.startHold + index * timing.slideEach + Math.max(0, index - 1) * timing.cardHold + hold / 2;
+      }
+
+      function experienceIsActive() {
+        var section = document.getElementById('experience');
+        if (!section || section.classList.contains('experience-stack') || reduceMotion) return false;
+        var rect = section.getBoundingClientRect();
+        return rect.top < window.innerHeight * 0.55 && rect.bottom > window.innerHeight * 0.35;
+      }
+
+      function goToExperienceCard(index) {
+        var section = document.getElementById('experience');
+        var cards = section && Array.prototype.slice.call(section.querySelectorAll('.experience-card'));
+        if (!section || !cards || !cards.length) return;
+        if (index < 0) {
+          goToSection(sections.indexOf(document.getElementById('about')));
+          return;
+        }
+        if (index >= cards.length) {
+          goToSection(sections.indexOf(document.getElementById('projects')));
+          return;
+        }
+        var pin = section.querySelector('.experience-pin');
+        var travel = Math.max(1, section.offsetHeight - (pin ? pin.offsetHeight : window.innerHeight));
+        var top = sectionTop(section) + experienceCardProgress(index, cards.length) * travel;
+        window.scrollTo({
+          top: top,
+          behavior: reduceMotion ? 'auto' : 'smooth'
+        });
+      }
+
+      document.querySelectorAll('[data-experience-step]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          goToExperienceCard(experienceActiveIndex + Number(button.getAttribute('data-experience-step')));
+        });
+      });
 
       function syncNav() {
         var current = sections[currentSectionIndex()];
