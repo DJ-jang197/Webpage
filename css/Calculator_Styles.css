@@ -1,136 +1,173 @@
-/* Calculator page styles, including fixed key sizes and accent hover. */
-/* Keep the hidden attribute from being overridden if display utilities are added later. */
-[hidden] {
-    display: none !important;
+/* Calculator page styles, matched to the portfolio canvas, type, and accent. */
+html, body {
+  margin: 0;
+  min-height: 100%;
+  overflow-x: hidden;
 }
+
 body {
-    background-color: #FFEE8C;
-    /* background color */
+  background-color: #F5F7FA;
+  color: #0F172A;
+  font-family: "Space Grotesk", sans-serif;
+  padding: 1.25rem 1rem 2.5rem;
+}
+
+html.dark body {
+  background-color: #0B0E14;
+  color: #F1F5F9;
 }
 
 header {
-    font-family: 'Times New Roman', serif;
-    /* font & color of "Calculator" */
-    text-align: center;
-    font-size: 0.9rem;
-    color: #513B20;
+  text-align: center;
+  margin: 0.5rem 0 1.5rem;
 }
 
-table {
-    text-align: center;
-    /* aligning the entire table */
-    margin-left: auto;
-    margin-right: auto;
-    vertical-align: bottom;
+header h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3rem);
+  letter-spacing: -0.03em;
 }
 
-button.number {
-    font-weight: 500;
-    width: 70px;
-    /* fixed dimensions of button. Same with button.extra */
-    height: 70px;
+.calc-byline {
+  margin: 0.35rem 0 0;
+  color: #475569;
 }
 
-button.extra {
-    width: 70px;
-    height: 70px;
-    font-weight: 600;
+html.dark .calc-byline {
+  color: #94A3B8;
 }
 
-button.enter {
-    font-weight: 800;
-    padding: 1.5rem 2.0rem;
-    height: 70px;
-}
-
-button
-
-/* general button design */
-    {
-    border: 3px solid;
-    border-radius: 6px;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    text-align: center;
-
-    background-color: #F2F6FB;
-    /* original colors */
-    border-color: #513B20;
-}
-
-#ok
-
-/* the emoji */
-    {
-    font-size: 40px;
-    text-align: center;
-}
-
-/* Accent hover for every calculator key, matching the portfolio controls. */
-button:hover,
-button.enter:hover {
-    border-color: #B43B09;
-    color: #B43B09;
-    background-color: #F2F6FB;
-}
-
-/* Back link uses the same accent hover as the rest of the site. */
 .calc-back {
-    text-align: center;
-    margin-top: 1rem;
+  text-align: left;
+  margin: 0 0 1rem;
 }
 
 .calc-back a {
-    color: #513B20;
-    text-decoration: none;
+  color: #475569;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+html.dark .calc-back a {
+  color: #94A3B8;
 }
 
 .calc-back a:hover,
 .calc-back a:focus-visible {
-    color: #B43B09;
+  color: #B43B09;
+}
+
+html.dark .calc-back a:hover,
+html.dark .calc-back a:focus-visible {
+  color: #FB923C;
+}
+
+.calc-screen {
+  width: min(22.5rem, 100%);
+  margin: 0 auto 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.box {
+  min-height: 3rem;
+  background-color: #D3DCE8;
+  color: #0F172A;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 0.375rem;
+  font-size: 1.15rem;
+  text-align: right;
+  padding: 0.7rem 0.85rem;
+  overflow: hidden;
+  word-break: break-all;
+}
+
+html.dark .box {
+  background-color: #1C273A;
+  color: #F1F5F9;
+  border-color: rgba(241, 245, 249, 0.08);
+}
+
+.calc-keys {
+  width: min(26rem, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.calc-keys .enter {
+  grid-column: 1 / -1;
+}
+
+button {
+  min-height: 3.4rem;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  border-radius: 0.375rem;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #0F172A;
+  background-color: #D3DCE8;
+  cursor: pointer;
+}
+
+html.dark button {
+  color: #F1F5F9;
+  background-color: #1C273A;
+  border-color: rgba(241, 245, 249, 0.08);
+}
+
+button.enter {
+  background-color: #B43B09;
+  color: #FFFFFF;
+  border-color: #B43B09;
+}
+
+html.dark button.enter {
+  background-color: #FB923C;
+  color: #0B0E14;
+  border-color: #FB923C;
+}
+
+button:hover,
+button.enter:hover {
+  box-shadow: 0 0 0 2px #B43B09;
+}
+
+html.dark button:hover,
+html.dark button.enter:hover {
+  box-shadow: 0 0 0 2px #FB923C;
 }
 
 button:focus-visible,
 .calc-back a:focus-visible {
-    outline: 2px solid #B43B09;
-    outline-offset: 2px;
+  outline: 2px solid #B43B09;
+  outline-offset: 2px;
 }
 
-/* Dark-mode accent for the calculator page when the system or saved theme is dark. */
-@media (prefers-color-scheme: dark) {
-    button:hover,
-    button.enter:hover,
-    button:focus-visible {
-        border-color: #FB923C;
-        color: #FB923C;
-        outline-color: #FB923C;
-    }
-
-    .calc-back a:hover,
-    .calc-back a:focus-visible {
-        color: #FB923C;
-        outline-color: #FB923C;
-    }
+html.dark button:focus-visible,
+html.dark .calc-back a:focus-visible {
+  outline-color: #FB923C;
 }
 
-.box
-
-/* answer and equation boxes  */
-    {
-    width: auto;
-    /* expandable box */
-    height: 50px;
-    /* Internet helped me fix dimensions */
-    background-color: #F2F6FB;
-    border: 2px solid;
-    font-size: 20px;
-    text-align: center;
-    padding: 10px;
-    /* ChatGPT taught me exactly what padding was */
+#ok {
+  font-size: 1.35rem;
 }
 
 #bonus {
-    /* secret */
-    text-align: center;
-    font-weight: 100;
+  text-align: center;
+  margin-top: 1.25rem;
+  color: #475569;
+}
+
+html.dark #bonus {
+  color: #94A3B8;
+}
+
+@media (max-width: 420px) {
+  .calc-keys .enter {
+    min-height: 3rem;
+  }
 }

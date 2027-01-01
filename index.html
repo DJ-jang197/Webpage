@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Daniel Jang portfolio: one-page site with theme, photo captions, and project deck. -->
-<html lang="en" class="scroll-smooth scroll-pt-16 sm:scroll-pt-20">
+<html lang="en" class="scroll-pt-16 sm:scroll-pt-20">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,6 +11,8 @@
       try {
         if (localStorage.getItem('dj-theme') === 'dark') {
           document.documentElement.classList.add('dark');
+        } else if (localStorage.getItem('dj-theme') !== 'light') {
+          localStorage.removeItem('dj-theme');
         }
       } catch (e) {}
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -27,8 +29,8 @@
         extend: {
           colors: {
             canvas: '#F5F7FA',
-            'secondary-soft': '#E7ECF3',
-            'secondary-hover': '#DCE3EE',
+            'secondary-soft': '#D3DCE8',
+            'secondary-hover': '#C4D0DE',
             navy: '#142136',
             'navy-inset': '#1B2C46',
             'navy-ink': '#F5F7FA',
@@ -39,8 +41,8 @@
             'accent-bright': '#FB923C',
             'on-accent': '#FFFFFF',
             'dark-canvas': '#0B0E14',
-            'dark-secondary': '#141D2E',
-            'dark-secondary-hover': '#1B273D',
+            'dark-secondary': '#1C273A',
+            'dark-secondary-hover': '#26344A',
             'dark-navy': '#101829',
             'dark-ink': '#F1F5F9',
             'dark-muted': '#94A3B8',
@@ -59,6 +61,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
+    /* Clip sideways overflow without turning the page into a nested scroller, so Experience can pin. */
+    html, body {
+      overflow-x: clip;
+    }
     /* The hidden attribute must win over utility display classes such as flex. */
     [hidden] {
       display: none !important;
@@ -75,36 +81,340 @@
       direction: ltr;
       vertical-align: middle;
     }
-    /* Scroll panels stay visible until JS opts into enter/exit motion. */
+    /* Each section holds a moving spotlight and can iris open as it enters. */
+    [data-scroll-section] {
+      position: relative;
+      overflow: hidden;
+    }
+    /* Experience stays overflow-visible so the pinned heading can stick while cards slide. */
+    #experience {
+      overflow: visible;
+    }
+    .section-spotlight {
+      position: absolute;
+      inset: -12%;
+      pointer-events: none;
+      background: radial-gradient(
+        circle calc(12% + (78% * var(--spot, 0))) at calc(8% + (34% * var(--enter, 0))) calc(16% + (22% * var(--spot, 0))),
+        rgba(180, 59, 9, 0.42),
+        transparent 68%
+      );
+      opacity: calc(0.28 + (0.72 * var(--spot, 0)));
+    }
+    .dark .section-spotlight {
+      background: radial-gradient(
+        circle calc(12% + (78% * var(--spot, 0))) at calc(8% + (34% * var(--enter, 0))) calc(16% + (22% * var(--spot, 0))),
+        rgba(251, 146, 60, 0.46),
+        transparent 68%
+      );
+    }
+    #projects .section-spotlight {
+      background: radial-gradient(
+        circle calc(12% + (78% * var(--spot, 0))) at calc(8% + (34% * var(--enter, 0))) calc(16% + (22% * var(--spot, 0))),
+        rgba(251, 146, 60, 0.50),
+        transparent 68%
+      );
+    }
+    /* Circular iris keeps later sections closed until scroll opens them. */
+    .scroll-ready [data-scroll-section]:not(#home).is-iris {
+      clip-path: circle(calc(6% + (130% * var(--enter, 0))) at 16% 24%);
+    }
+    /* Scroll panels stay visible until JS opts into enter motion. */
     .scroll-panel {
       opacity: 1;
       transform: none;
     }
-    .scroll-ready .scroll-panel {
-      opacity: 0;
-      transform: translateY(2.5rem);
-      transition: opacity 0.55s ease, transform 0.55s ease;
+    /* Later sections zoom, drift sideways, and rotate into the spotlight. */
+    .scroll-ready [data-scroll-section]:not(#home):not(#experience) .scroll-panel {
+      transform:
+        translate3d(calc((1 - var(--enter, 0)) * -16vw), calc((1 - var(--enter, 0)) * 7vh), 0)
+        scale(calc(0.58 + (0.42 * var(--enter, 0))))
+        rotate(calc((1 - var(--enter, 0)) * -8deg));
+      transform-origin: 10% 14%;
+      clip-path: inset(calc((1 - var(--enter, 0)) * 18%) calc((1 - var(--enter, 0)) * 12%) calc((1 - var(--enter, 0)) * 18%) calc((1 - var(--enter, 0)) * 12%) round 12px);
+      will-change: transform, clip-path;
     }
-    .scroll-ready .scroll-panel.is-in {
+    .scroll-ready #contact .scroll-panel {
+      transform:
+        translate3d(calc((1 - var(--enter, 0)) * 16vw), calc((1 - var(--enter, 0)) * 7vh), 0)
+        scale(calc(0.58 + (0.42 * var(--enter, 0))))
+        rotate(calc((1 - var(--enter, 0)) * 8deg));
+      transform-origin: 90% 14%;
+    }
+    /* Experience keeps its heading still while the role cards travel sideways. */
+    .scroll-ready #experience .scroll-panel {
+      transform: none;
+      clip-path: none;
+    }
+    /* Experience cards slide in from the right as the section enters, with no tumble. */
+    .scroll-ready #experience .experience-track-wrap {
+      transform: translate3d(calc((1 - var(--enter, 1)) * 18vw), 0, 0);
+      opacity: calc(0.28 + (0.72 * var(--enter, 1)));
+    }
+    .scroll-ready #home .scroll-panel,
+    .scroll-ready footer .scroll-panel {
+      transform: none;
+      filter: none;
+    }
+    /* Heading letters assemble on scroll, then a short accent rule draws in. */
+    .reveal-heading {
+      overflow: visible;
+    }
+    .reveal-heading .reveal-heading-text {
+      display: inline-block;
+    }
+    .reveal-heading::after {
+      content: "";
+      display: block;
+      width: calc(2.75rem * var(--enter, 0));
+      height: 2px;
+      margin-top: 0.55rem;
+      background: currentColor;
+    }
+    /* Words stay intact while each letter follows its own scroll progress. */
+    .scroll-word {
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .scroll-letter {
+      display: inline-block;
+    }
+    .scroll-ready .scroll-letter {
+      opacity: var(--on, 0);
+      clip-path: inset(0 calc((1 - var(--on, 0)) * 100%) 0 0);
+      transform:
+        translate3d(calc((1 - var(--on, 0)) * 0.22em), 0, 0)
+        scale(calc(0.86 + (0.14 * var(--on, 0))));
+    }
+    /* Cards, buttons, and the mixer drift in from the side as the section opens. */
+    .reveal-item {
       opacity: 1;
-      transform: translateY(0);
+      transform: none;
     }
-    .scroll-ready .scroll-panel.is-out-up {
-      opacity: 0;
-      transform: translateY(-1.75rem);
+    .scroll-ready [data-scroll-section]:not(#home) .reveal-item {
+      opacity: clamp(0, calc((var(--enter, 0) - var(--reveal-delay, 0)) / 0.42), 1);
+      clip-path: inset(0 calc((1 - clamp(0, calc((var(--enter, 0) - var(--reveal-delay, 0)) / 0.42), 1)) * 28%) 0 0);
+      transform:
+        translate3d(calc((1 - clamp(0, calc((var(--enter, 0) - var(--reveal-delay, 0)) / 0.42), 1)) * -3.5rem), 0, 0)
+        scale(calc(0.78 + (0.22 * clamp(0, calc((var(--enter, 0) - var(--reveal-delay, 0)) / 0.42), 1))))
+        rotate(calc((1 - clamp(0, calc((var(--enter, 0) - var(--reveal-delay, 0)) / 0.42), 1)) * -5deg));
     }
-    .scroll-ready .scroll-panel.is-out-down {
+    .scroll-ready #experience .reveal-item:nth-child(even),
+    .scroll-ready #contact .reveal-item:nth-child(even) {
+      transform:
+        translate3d(calc((1 - clamp(0, calc((var(--enter, 0) - var(--reveal-delay, 0)) / 0.42), 1)) * 3.5rem), 0, 0)
+        scale(calc(0.78 + (0.22 * clamp(0, calc((var(--enter, 0) - var(--reveal-delay, 0)) / 0.42), 1))))
+        rotate(calc((1 - clamp(0, calc((var(--enter, 0) - var(--reveal-delay, 0)) / 0.42), 1)) * 5deg));
+    }
+    /* Home actions and photos wait for the DJ name, then scale in without moving the intro. */
+    #home .reveal-item {
       opacity: 0;
-      transform: translateY(2.5rem);
+      transform: scale(0.86);
+      clip-path: inset(12% 8% 12% 8% round 10px);
+      transition: opacity 0.7s ease, transform 0.7s ease, clip-path 0.7s ease;
+      transition-delay: var(--reveal-delay, 0s);
+    }
+    #home.is-revealed .reveal-item {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(0 0 0 0 round 10px);
+    }
+    .scroll-ready footer .reveal-copy {
+      opacity: 1;
+    }
+    .photo-frame {
+      transform-origin: center center;
+    }
+    .scroll-ready .photo-frame {
+      clip-path: inset(calc((1 - var(--enter, 1)) * 22%) round 10px);
+      transform: rotate(calc((1 - var(--enter, 1)) * -7deg)) scale(calc(0.84 + (0.16 * var(--enter, 1))));
+    }
+    .scroll-ready .photo-frame:nth-child(2) {
+      transform: rotate(calc((1 - var(--enter, 1)) * 6deg)) scale(calc(0.84 + (0.16 * var(--enter, 1))));
+    }
+    .scroll-ready .photo-frame:nth-child(3) {
+      transform: rotate(calc((1 - var(--enter, 1)) * -4deg)) scale(calc(0.84 + (0.16 * var(--enter, 1))));
+    }
+    .photo-frame img {
+      transform: scale(calc(1.22 - (0.22 * var(--enter, 1))));
+      transform-origin: center center;
+    }
+    /* Tall Experience section pins the heading while vertical scroll moves the cards sideways. */
+    .scroll-ready #experience {
+      height: 420vh;
+    }
+    .experience-pin {
+      position: sticky;
+      top: 4rem;
+      height: calc(100vh - 4rem);
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      .experience-pin {
+        top: 5rem;
+        height: calc(100vh - 5rem);
+      }
+    }
+    .experience-pin .scroll-panel {
+      width: 100%;
+      height: 100%;
+      padding-top: 1.75rem;
+      padding-bottom: 1.5rem;
+      gap: 1.25rem;
+    }
+    .experience-track-wrap {
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+      flex: 1;
+    }
+    .experience-track {
+      display: flex;
+      gap: 1.25rem;
+      height: 100%;
+      transform: translate3d(calc(var(--exp-shift, 0) * -1px), 0, 0);
+      will-change: transform;
+    }
+    .experience-card {
+      flex: 0 0 100%;
+      max-width: none;
+      height: 100%;
+      overflow: hidden;
+      padding: clamp(1.35rem, 2.6vw, 2.6rem) clamp(1.35rem, 3vw, 2.8rem);
+      border-radius: 0.65rem;
+      background: #D3DCE8;
+      opacity: calc(0.42 + (0.58 * var(--card-on, 1)));
+      transform: scale(calc(0.96 + (0.04 * var(--card-on, 1))));
+      transform-origin: center center;
+    }
+    .experience-card h3 {
+      font-size: clamp(1.45rem, 2.4vw, 2.15rem);
+    }
+    .experience-card .experience-role {
+      font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    }
+    .experience-card ul {
+      font-size: clamp(1rem, 1.55vw, 1.28rem);
+      gap: clamp(0.55rem, 1.4vh, 1rem);
+    }
+    .dark .experience-card {
+      background: #1C273A;
+    }
+    @media (max-width: 767px) {
+      .scroll-ready [data-scroll-section]:not(#home):not(#experience) .scroll-panel,
+      .scroll-ready #contact .scroll-panel {
+        transform:
+          translate3d(0, calc((1 - var(--enter, 0)) * 5vh), 0)
+          scale(calc(0.72 + (0.28 * var(--enter, 0))))
+          rotate(calc((1 - var(--enter, 0)) * -4deg));
+        transform-origin: 50% 12%;
+      }
+      .experience-card {
+        flex-basis: 100%;
+        padding: 1rem 1.05rem 1.1rem;
+        gap: 0.55rem;
+      }
+      .experience-card ul {
+        font-size: 0.94rem;
+        gap: 0.4rem;
+      }
+    }
+    @media (max-height: 720px) {
+      .experience-pin .scroll-panel {
+        padding-top: 1.1rem;
+        padding-bottom: 1rem;
+        gap: 0.85rem;
+      }
+      .experience-card {
+        padding: 1rem 1.1rem 1.1rem;
+      }
+      .experience-card ul {
+        font-size: 0.95rem;
+        gap: 0.4rem;
+      }
+    }
+    /* If a role card cannot fit on screen, stack the cards so every line stays readable. */
+    .scroll-ready #experience.experience-stack {
+      height: auto;
+    }
+    #experience.experience-stack .experience-pin {
+      position: static;
+      height: auto;
+      overflow: visible;
+    }
+    #experience.experience-stack .experience-track {
+      flex-direction: column;
+      transform: none;
+    }
+    #experience.experience-stack .experience-card {
+      flex-basis: auto;
+      height: auto;
+      overflow: visible;
+      opacity: 1;
+      transform: none;
+    }
+    #experience.experience-stack .experience-track-wrap {
+      transform: none;
+      opacity: 1;
     }
     @media (prefers-reduced-motion: reduce) {
-      .scroll-ready .scroll-panel,
-      .scroll-ready .scroll-panel.is-in,
-      .scroll-ready .scroll-panel.is-out-up,
-      .scroll-ready .scroll-panel.is-out-down {
+      .scroll-ready #experience {
+        height: auto;
+      }
+      .experience-pin {
+        position: static;
+        height: auto;
+        overflow: visible;
+      }
+      .experience-track {
+        flex-direction: column;
+        transform: none;
+      }
+      .experience-card {
+        flex-basis: auto;
+        max-width: none;
+        height: auto;
+        overflow: visible;
         opacity: 1;
         transform: none;
-        transition: none;
+      }
+      .scroll-ready #experience .experience-track-wrap {
+        transform: none;
+        opacity: 1;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .section-spotlight {
+        display: none;
+      }
+      .scroll-ready [data-scroll-section]:not(#home).is-iris {
+        clip-path: none;
+      }
+      .scroll-ready [data-scroll-section]:not(#home) .scroll-panel,
+      .scroll-ready #experience .scroll-panel,
+      .scroll-ready #contact .scroll-panel,
+      .scroll-ready #home .scroll-panel,
+      .scroll-ready footer .scroll-panel,
+      .scroll-ready .photo-frame,
+      .scroll-ready .photo-frame:nth-child(2),
+      .scroll-ready .photo-frame:nth-child(3),
+      #home .reveal-item,
+      .scroll-ready [data-scroll-section]:not(#home) .reveal-item,
+      .scroll-ready #contact .reveal-item:nth-child(even) {
+        opacity: 1;
+        transform: none;
+        clip-path: none;
+      }
+      .scroll-ready .scroll-letter,
+      .photo-frame img {
+        opacity: 1;
+        transform: none;
+        clip-path: none;
+      }
+      .reveal-heading::after {
+        width: 2.75rem;
       }
     }
     /* Crosshair cursor across the page, including links, buttons, and cards. */
@@ -152,9 +462,9 @@
       }
     }
     .dj-console {
-      margin: 0 auto;
+      margin: 0;
       width: 100%;
-      max-width: 760px;
+      max-width: none;
       padding: 0.7rem 0.8rem 0.95rem;
       border-radius: 0.5rem;
       background: #1B2C46;
@@ -257,7 +567,7 @@
     }
     .dj-micro-fader--short { height: 65%; }
     .dj-jog {
-      width: clamp(84px, 18vw, 124px);
+      width: clamp(84px, 12vw, 168px);
       aspect-ratio: 1;
       border-radius: 50%;
       padding: 0;
@@ -413,7 +723,7 @@
       grid-template-columns: repeat(8, minmax(0, 1fr));
       gap: 4px;
       width: 100%;
-      max-width: 440px;
+      max-width: none;
       margin: 0 auto;
     }
     .dj-pad {
@@ -682,6 +992,69 @@
       transform: none;
       pointer-events: auto;
     }
+    /* The tagline waits until DJ has expanded into Daniel Jang. */
+    .hero-tagline {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(0.45rem);
+      transition: opacity 0.4s ease, transform 0.4s ease, max-height 0.4s ease;
+    }
+    .hero-stage:has(.hero-name.is-open) .hero-tagline,
+    html.hero-ready .hero-tagline,
+    html:not(.hero-lock) .hero-tagline {
+      max-height: 5.5rem;
+      opacity: 1;
+      transform: none;
+    }
+    /* Name and double-down arrow share one row so the cue sits right beside DJ. */
+    .hero-stage,
+    .hero-name-row {
+      position: relative;
+      width: 100%;
+    }
+    .hero-name-line {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      max-width: 100%;
+    }
+    .hero-scroll-cue {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: 2.4rem;
+      height: 2.75rem;
+      border-radius: 0.375rem;
+      color: #B43B09;
+      background: transparent;
+    }
+    .dark .hero-scroll-cue {
+      color: #FB923C;
+    }
+    .hero-scroll-cue .material-symbols-outlined {
+      font-size: 2.35rem;
+      width: auto;
+      height: auto;
+      animation: hero-cue-bob 1.6s ease-in-out infinite;
+    }
+    @keyframes hero-cue-bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(0.35rem); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-tagline {
+        max-height: none;
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      .hero-scroll-cue .material-symbols-outlined {
+        animation: none;
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
       .hero-after {
         opacity: 1;
@@ -857,10 +1230,10 @@
         visibility: hidden;
       }
     }
-    /* Shared page width: compact on phones, wider on 16:9 desktops. */
+    /* Full-width page shell so 16:9 desktops use the left and right sides. */
     .page-shell {
       width: 100%;
-      max-width: 72rem;
+      max-width: none;
       margin-left: auto;
       margin-right: auto;
       padding-left: 1.25rem;
@@ -874,22 +1247,24 @@
     }
     @media (min-width: 1280px) {
       .page-shell {
-        max-width: 80rem;
+        padding-left: 3.5rem;
+        padding-right: 3.5rem;
       }
     }
     @media (min-width: 1536px) {
       .page-shell {
-        max-width: 90rem;
+        padding-left: 4.5rem;
+        padding-right: 4.5rem;
       }
     }
     /* Raised secondary-color header bar with a shadow and bottom edge. */
     .site-header {
-      background-color: #E7ECF3;
+      background-color: #D3DCE8;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
       border-bottom: 1px solid rgba(15, 23, 42, 0.08);
     }
     .dark .site-header {
-      background-color: #141D2E;
+      background-color: #1C273A;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
       border-bottom-color: rgba(241, 245, 249, 0.08);
     }
@@ -934,7 +1309,7 @@
     }
   </style>
 </head>
-<body class="bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink font-sans antialiased overflow-x-hidden selection:bg-accent selection:text-on-accent dark:selection:bg-dark-accent dark:selection:text-dark-on-accent transition-colors duration-200">
+<body class="bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink font-sans antialiased overflow-x-clip selection:bg-accent selection:text-on-accent dark:selection:bg-dark-accent dark:selection:text-dark-on-accent transition-colors duration-200">
   <!-- Cursor-spawned headphones drift across the page without catching pointer events. -->
   <canvas id="headphone-field" aria-hidden="true"></canvas>
   <!-- Ten overlapping colored club beams sweep during a light/dark theme change. -->
@@ -971,13 +1346,13 @@
         <!-- Social logos stay grouped on the right, with space after the section links. -->
         <div class="ml-auto shrink-0 flex items-center gap-1 sm:gap-3">
           <div class="flex items-center gap-0.5 sm:gap-1">
-            <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="nav-social" aria-label="GitHub">
+            <a href="https://github.com/DJ-jang197" target="_blank" rel="noopener noreferrer" class="nav-social" aria-label="GitHub">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2C6.477 2 2 6.486 2 12.021c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.56 9.56 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.025 10.025 0 0 0 22 12.021C22 6.486 17.523 2 12 2z"/></svg>
             </a>
-            <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="nav-social" aria-label="LinkedIn">
+            <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noopener noreferrer" class="nav-social" aria-label="LinkedIn">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
             </a>
-            <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noreferrer" class="nav-social" aria-label="Instagram">
+            <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noopener noreferrer" class="nav-social" aria-label="Instagram">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
             </a>
           </div>
@@ -999,13 +1374,13 @@
           <a href="#contact" class="text-sm text-muted dark:text-dark-muted hover:text-accent dark:hover:text-dark-accent">Contact</a>
           <!-- Same social logos as the header, grouped under the mobile section links. -->
           <div class="flex items-center gap-1 pt-1">
-            <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="nav-social" aria-label="GitHub">
+            <a href="https://github.com/DJ-jang197" target="_blank" rel="noopener noreferrer" class="nav-social" aria-label="GitHub">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2C6.477 2 2 6.486 2 12.021c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.56 9.56 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.025 10.025 0 0 0 22 12.021C22 6.486 17.523 2 12 2z"/></svg>
             </a>
-            <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="nav-social" aria-label="LinkedIn">
+            <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noopener noreferrer" class="nav-social" aria-label="LinkedIn">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
             </a>
-            <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noreferrer" class="nav-social" aria-label="Instagram">
+            <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noopener noreferrer" class="nav-social" aria-label="Instagram">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
             </a>
           </div>
@@ -1017,28 +1392,36 @@
 
       <!-- Home: intro, resume CTA, and three photos in a row. -->
       <section id="home" data-scroll-section="home" class="w-full bg-canvas dark:bg-dark-canvas overflow-hidden">
-        <div class="scroll-panel is-in relative page-shell pt-12 pb-20 flex flex-col items-center text-center gap-8">
-          <div class="relative z-10 flex flex-col items-center gap-3">
-            <div class="flex flex-col items-center gap-1 sm:gap-2">
+        <!-- Soft spotlight sits behind the home content and follows scroll. -->
+        <span class="section-spotlight" aria-hidden="true"></span>
+        <div class="scroll-panel is-in relative page-shell pt-12 pb-20 flex flex-col items-start gap-8">
+          <div class="hero-stage relative z-10 flex flex-col items-start gap-3">
+            <div class="hero-name-row flex flex-col items-start gap-1 sm:gap-2">
               <p class="hero-hello font-display text-ink dark:text-dark-ink">Hey, I'm</p>
-              <h1 class="hero-name w-fit font-display font-bold tracking-tight text-ink dark:text-dark-ink" aria-label="Daniel Jang">
-                <span class="hero-name-accent">D</span><span class="hero-name-rest" data-hero-rest>aniel</span><span class="hero-name-rest" data-hero-rest>&nbsp;</span><span class="hero-name-accent">J</span><span class="hero-name-rest" data-hero-rest>ang</span>
-              </h1>
+              <div class="hero-name-line">
+                <h1 class="hero-name w-fit font-display font-bold tracking-tight text-ink dark:text-dark-ink" aria-label="Daniel Jang">
+                  <span class="hero-name-accent">D</span><span class="hero-name-rest" data-hero-rest>aniel</span><span class="hero-name-rest" data-hero-rest>&nbsp;</span><span class="hero-name-accent">J</span><span class="hero-name-rest" data-hero-rest>ang</span>
+                </h1>
+                <!-- Double down arrow sits right beside DJ and invites the first scroll. -->
+                <button id="hero-scroll-cue" class="hero-scroll-cue" type="button" aria-label="Scroll down">
+                  <span class="material-symbols-outlined" aria-hidden="true">keyboard_double_arrow_down</span>
+                </button>
+              </div>
             </div>
-            <p class="font-display text-2xl md:text-3xl font-medium tracking-tight text-accent dark:text-dark-accent">
+            <p class="hero-tagline font-display text-2xl md:text-3xl font-medium tracking-tight text-accent dark:text-dark-accent">
               What could possibly go wrong?
             </p>
           </div>
 
           <!-- Bio, CTAs, and photos wait until the name has finished expanding. -->
-          <div class="hero-after w-full flex flex-col items-center gap-8">
-          <p class="text-lg text-muted dark:text-dark-muted leading-relaxed max-w-2xl text-pretty">
+          <div class="hero-after w-full flex flex-col items-start gap-8">
+          <p class="reveal-copy text-lg text-muted dark:text-dark-muted leading-relaxed w-full text-pretty">
             Computer Science at the University of Waterloo (2025 – 2030), seeking a Summer 2027 co-op. Focused on cybersecurity, full-stack systems, and thoughtful software.
           </p>
 
           <!-- Résumé and projects CTAs share the same accent fill and hover ring. -->
-          <div class="flex flex-wrap items-center justify-center gap-3">
-            <a href="docs/Daniel_Jang_Resume.pdf" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-accent dark:bg-dark-accent text-on-accent dark:text-dark-on-accent text-sm font-medium tracking-tight hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent hover:ring-offset-2 hover:ring-offset-canvas dark:hover:ring-offset-dark-canvas">
+          <div class="reveal-item flex flex-wrap items-center justify-start gap-3" style="--reveal-delay: 0.08s">
+            <a href="docs/Daniel_Jang_Resume.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-accent dark:bg-dark-accent text-on-accent dark:text-dark-on-accent text-sm font-medium tracking-tight hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent hover:ring-offset-2 hover:ring-offset-canvas dark:hover:ring-offset-dark-canvas">
               <span>View Résumé</span>
               <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_outward</span>
             </a>
@@ -1049,7 +1432,7 @@
           </div>
 
           <!-- Three photos stay side by side; captions fade in at the bottom on hover, focus, or tap. -->
-          <div class="w-full mt-2 grid grid-cols-3 gap-2 sm:gap-3">
+          <div class="reveal-item w-full mt-2 grid grid-cols-3 gap-2 sm:gap-3" style="--reveal-delay: 0.14s">
             <figure class="photo-frame m-0" tabindex="0">
               <img src="images/Victoria_Stance.jpg" alt="Standing in front of the British Columbia Parliament Buildings" class="w-full aspect-[3/4] object-cover object-[center_35%] bg-secondary-soft dark:bg-dark-secondary">
               <figcaption class="photo-caption">Victoria: Summer 2024</figcaption>
@@ -1069,28 +1452,30 @@
 
       <!-- About: bio, skills, Spotify, and the collapsible fun-facts list from the previous site. -->
       <section id="about" data-scroll-section="about" class="w-full bg-secondary-soft dark:bg-dark-secondary">
-        <div class="scroll-panel page-shell py-20 flex flex-col items-center gap-6">
-          <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent text-center">About</h2>
+        <!-- Soft spotlight sits behind the About content and follows scroll. -->
+        <span class="section-spotlight" aria-hidden="true"></span>
+        <div class="scroll-panel page-shell py-20 flex flex-col items-start gap-6">
+          <h2 class="reveal-heading font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent"><span class="reveal-heading-text">About</span></h2>
 
-          <div class="flex flex-col items-center text-center gap-5 max-w-3xl">
-            <p class="text-2xl font-display font-semibold tracking-tight leading-snug text-ink dark:text-dark-ink text-pretty">
+          <div class="flex flex-col items-start text-left gap-5 w-full">
+            <p class="reveal-copy text-2xl font-display font-semibold tracking-tight leading-snug text-ink dark:text-dark-ink text-pretty" style="--reveal-delay: 0.08s">
               As technology becomes more accessible, the need for secure, thoughtful systems grows.
             </p>
-            <p class="text-base text-muted dark:text-dark-muted leading-relaxed text-pretty">
+            <p class="reveal-copy text-base text-muted dark:text-dark-muted leading-relaxed text-pretty" style="--reveal-delay: 0.14s">
               I am studying Computer Science at Waterloo with a focus on cybersecurity, driven by the belief that as technology becomes more accessible, the need for secure, thoughtful systems grows. I also have a strong interest in software development and data science.
             </p>
-            <p class="text-base text-muted dark:text-dark-muted leading-relaxed text-pretty">
+            <p class="reveal-copy text-base text-muted dark:text-dark-muted leading-relaxed text-pretty" style="--reveal-delay: 0.2s">
               I thrive in collaborative environments and am motivated by challenges that require both technical expertise and creative problem-solving.
             </p>
-            <p class="font-mono text-xs text-ink dark:text-dark-ink leading-relaxed pt-2">
+            <p class="reveal-copy font-mono text-xs text-ink dark:text-dark-ink leading-relaxed pt-2" style="--reveal-delay: 0.26s">
               Java · Python · C · C++ · JavaScript · TypeScript · Ruby · React · Dart · HTML/CSS · SQL · Bash · Linux
             </p>
-            <a href="https://open.spotify.com/user/31x6uadymxfzvubcd6uhwyifkrmu" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 self-center px-4 py-2 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent">
+            <a href="https://open.spotify.com/user/31x6uadymxfzvubcd6uhwyifkrmu" target="_blank" rel="noopener noreferrer" class="reveal-item inline-flex items-center gap-2 self-start px-4 py-2 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent" style="--reveal-delay: 0.3">
               <span>Spotify</span>
               <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_outward</span>
             </a>
-            <div class="flex flex-col items-center gap-3 w-full">
-              <button id="fun-facts-toggle" type="button" aria-expanded="false" aria-controls="fun-facts" class="inline-flex items-center gap-2 self-center px-4 py-2 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent">
+            <div class="reveal-item flex flex-col items-start gap-3 w-full" style="--reveal-delay: 0.34">
+              <button id="fun-facts-toggle" type="button" aria-expanded="false" aria-controls="fun-facts" class="inline-flex items-center gap-2 self-start px-4 py-2 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent">
                 Fun facts
               </button>
               <!-- Hidden until toggled, so the closed state leaves no empty block. -->
@@ -1110,16 +1495,21 @@
 
       <!-- Experience: co-op and team roles. -->
       <section id="experience" data-scroll-section="experience" class="w-full bg-canvas dark:bg-dark-canvas">
-        <div class="scroll-panel page-shell py-20 flex flex-col items-center gap-8">
-          <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent text-center">Experience</h2>
+        <!-- Soft spotlight sits behind the Experience content and follows scroll. -->
+        <span class="section-spotlight" aria-hidden="true"></span>
+        <!-- Sticky frame keeps the heading in place while vertical scroll moves the cards sideways. -->
+        <div class="experience-pin">
+        <div class="scroll-panel page-shell py-20 flex flex-col items-start gap-8">
+          <h2 class="reveal-heading font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent"><span class="reveal-heading-text">Experience</span></h2>
 
-          <div class="flex flex-col gap-10 w-full max-w-5xl">
-            <article class="flex flex-col gap-2.5">
+          <div class="experience-track-wrap">
+          <div class="experience-track">
+            <article class="experience-card flex flex-col gap-3 md:gap-4">
               <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                 <h3 class="font-display text-xl font-semibold tracking-tight text-ink dark:text-dark-ink">BA Consulting Group Ltd</h3>
-                <span class="font-mono text-xs text-muted dark:text-dark-muted">Sep 2026 – Present · Toronto, ON</span>
+                <span class="font-mono text-xs sm:text-sm text-muted dark:text-dark-muted">Sep 2026 – Present · Toronto, ON</span>
               </div>
-              <p class="text-sm font-medium text-accent dark:text-dark-accent">Geospatial Web App Developer Co-op</p>
+              <p class="experience-role text-sm font-medium text-accent dark:text-dark-accent">Geospatial Web App Developer Co-op</p>
               <!-- Role details stay in bullets, with wording close to the resume but not copied. -->
               <ul class="list-disc pl-5 flex flex-col gap-2 text-base text-muted dark:text-dark-muted leading-relaxed">
                 <li>Built full-stack map tools in Node.js and SQL, with REST APIs that let 100+ engineers and planners search and manage large transportation datasets across Canadian provinces.</li>
@@ -1129,12 +1519,12 @@
               </ul>
             </article>
 
-            <article class="flex flex-col gap-2.5">
+            <article class="experience-card flex flex-col gap-3 md:gap-4">
               <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                 <h3 class="font-display text-xl font-semibold tracking-tight text-ink dark:text-dark-ink">WATonomous</h3>
-                <span class="font-mono text-xs text-muted dark:text-dark-muted">May 2026 – Aug 2026 · Waterloo, ON</span>
+                <span class="font-mono text-xs sm:text-sm text-muted dark:text-dark-muted">May 2026 – Aug 2026 · Waterloo, ON</span>
               </div>
-              <p class="text-sm font-medium text-accent dark:text-dark-accent">Website Developer</p>
+              <p class="experience-role text-sm font-medium text-accent dark:text-dark-accent">Website Developer</p>
               <ul class="list-disc pl-5 flex flex-col gap-2 text-base text-muted dark:text-dark-muted leading-relaxed">
                 <li>Shipped project showcases and interactive graphics in React and TypeScript so the site could present the team’s autonomous and robotic work.</li>
                 <li>Created reusable Tailwind CSS components and patched site bugs, which made the codebase easier to maintain.</li>
@@ -1142,40 +1532,44 @@
               </ul>
             </article>
 
-            <article class="flex flex-col gap-2.5">
+            <article class="experience-card flex flex-col gap-3 md:gap-4">
               <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                 <h3 class="font-display text-xl font-semibold tracking-tight text-ink dark:text-dark-ink">Waterloo Rocketry</h3>
-                <span class="font-mono text-xs text-muted dark:text-dark-muted">Nov 2025 – Aug 2026 · Waterloo, ON</span>
+                <span class="font-mono text-xs sm:text-sm text-muted dark:text-dark-muted">Nov 2025 – Aug 2026 · Waterloo, ON</span>
               </div>
-              <p class="text-sm font-medium text-accent dark:text-dark-accent">Software Member</p>
+              <p class="experience-role text-sm font-medium text-accent dark:text-dark-accent">Software Member</p>
               <ul class="list-disc pl-5 flex flex-col gap-2 text-base text-muted dark:text-dark-muted leading-relaxed">
                 <li>Reviewed Python and Java data pipelines to keep software steady during rocket launch operations.</li>
                 <li>Worked with teammates on full-stack ground control software in TypeScript and Python.</li>
               </ul>
             </article>
           </div>
+          </div>
+        </div>
         </div>
       </section>
 
       <!-- Projects: full DJ console with draggable platters and a tap-or-swipe project card. -->
       <section id="projects" data-scroll-section="projects" class="w-full bg-navy dark:bg-dark-navy text-navy-ink">
-        <div class="scroll-panel page-shell py-20 flex flex-col items-center gap-8">
-          <div class="flex flex-col items-center text-center gap-4 w-full">
-            <div class="flex flex-col items-center gap-3">
-              <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent-bright">Projects</h2>
-              <p class="inline-flex items-center gap-2 self-center rounded-md bg-navy-inset px-3 py-2 text-sm sm:text-base font-medium text-navy-ink ring-1 ring-accent-bright/50">
+        <!-- Soft spotlight sits behind the Projects console and follows scroll. -->
+        <span class="section-spotlight" aria-hidden="true"></span>
+        <div class="scroll-panel page-shell py-20 flex flex-col items-start gap-8">
+          <div class="flex flex-col items-start text-left gap-4 w-full">
+            <div class="flex flex-col items-start gap-3">
+              <h2 class="reveal-heading font-display text-4xl md:text-5xl font-bold tracking-tight text-accent-bright"><span class="reveal-heading-text">Projects</span></h2>
+              <p class="reveal-copy inline-flex items-center gap-2 self-start rounded-md bg-navy-inset px-3 py-2 text-sm sm:text-base font-medium text-navy-ink ring-1 ring-accent-bright/50" style="--reveal-delay: 0.08s">
                 <span class="material-symbols-outlined text-lg text-accent-bright" aria-hidden="true">album</span>
                 Tap the project card to go next, or spin the platters
               </p>
             </div>
-            <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-navy-inset text-navy-ink text-sm font-medium tracking-tight hover:text-accent-bright hover:ring-2 hover:ring-accent-bright">
+            <a href="https://github.com/DJ-jang197" target="_blank" rel="noopener noreferrer" class="reveal-item inline-flex items-center gap-2 px-4 py-2 rounded-md bg-navy-inset text-navy-ink text-sm font-medium tracking-tight hover:text-accent-bright hover:ring-2 hover:ring-accent-bright" style="--reveal-delay: 0.12">
               <span>More on GitHub</span>
               <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_outward</span>
             </a>
           </div>
 
           <!-- Console and card sit side by side on wide screens, matching the previous projects page. -->
-          <div class="mixer-wrap" data-mixer>
+          <div class="reveal-item mixer-wrap" data-mixer style="--reveal-delay: 0.16">
             <div class="dj-console" aria-label="Interactive decks. Spin the platters to change project.">
               <div class="dj-console__top-bar">
                 <span class="dj-console__badge">CH-A</span>
@@ -1300,35 +1694,37 @@
 
       <!-- Contact: email and social channels from the previous site. -->
       <section id="contact" data-scroll-section="contact" class="w-full bg-secondary-soft dark:bg-dark-secondary">
-        <div class="scroll-panel page-shell py-20 flex flex-col items-center gap-6">
-          <h2 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent text-center">Contact</h2>
+        <!-- Soft spotlight sits behind the Contact content and follows scroll. -->
+        <span class="section-spotlight" aria-hidden="true"></span>
+        <div class="scroll-panel page-shell py-20 flex flex-col items-start gap-6">
+          <h2 class="reveal-heading font-display text-4xl md:text-5xl font-bold tracking-tight text-accent dark:text-dark-accent"><span class="reveal-heading-text">Contact</span></h2>
 
-          <div class="flex flex-col items-center text-center gap-5 w-full">
-            <p class="text-2xl font-display font-semibold tracking-tight text-ink dark:text-dark-ink text-pretty">
+          <div class="flex flex-col items-start text-left gap-5 w-full">
+            <p class="reveal-copy text-2xl font-display font-semibold tracking-tight text-ink dark:text-dark-ink text-pretty" style="--reveal-delay: 0.08s">
               Want to chat about co-op, systems, or a project?
             </p>
-            <p class="text-base text-muted dark:text-dark-muted">Click on the names to reach out to me through the channels below.</p>
+            <p class="reveal-copy text-base text-muted dark:text-dark-muted" style="--reveal-delay: 0.12s">Click on the names to reach out to me through the channels below.</p>
 
-            <!-- Contact cards sit in a centered column so the heading no longer reads left-heavy. -->
-            <div class="flex flex-col gap-2 w-full max-w-2xl pt-1 text-left">
-              <a href="mailto:d2jang@uwaterloo.ca" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group">
+            <!-- Contact cards span the full shell so the 16:9 sides stay filled. -->
+            <div class="flex flex-col gap-2 w-full pt-1 text-left">
+              <a href="mailto:fordanjang@gmail.com" class="reveal-item rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group" style="--reveal-delay: 0.16">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">Email (Preferred)</span>
                 <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent break-all">d2jang@uwaterloo.ca →</span>
               </a>
-              <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group">
+              <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noopener noreferrer" class="reveal-item rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group" style="--reveal-delay: 0.22">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">LinkedIn</span>
                 <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent">Daniel Jang →</span>
               </a>
-              <a href="https://github.com/DJ-jang197" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group">
+              <a href="https://github.com/DJ-jang197" target="_blank" rel="noopener noreferrer" class="reveal-item rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group" style="--reveal-delay: 0.28">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">GitHub</span>
                 <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent">DJ-jang197 →</span>
               </a>
-              <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noreferrer" class="rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group">
+              <a href="https://www.instagram.com/dj_jang197/" target="_blank" rel="noopener noreferrer" class="reveal-item rounded-md bg-canvas dark:bg-dark-canvas hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group" style="--reveal-delay: 0.34">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">Instagram · Private account</span>
                 <span class="text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent">@dj_jang197 →</span>
               </a>
             </div>
-            <p class="text-sm text-muted dark:text-dark-muted">Other contact methods available on request.</p>
+            <p class="reveal-copy text-sm text-muted dark:text-dark-muted" style="--reveal-delay: 0.4s">Other contact methods available on request.</p>
           </div>
         </div>
       </section>
@@ -1337,7 +1733,7 @@
 
     <!-- Footer verse and copyright, matching the previous site. -->
     <footer class="w-full bg-canvas dark:bg-dark-canvas">
-      <div class="scroll-panel page-shell py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted dark:text-dark-muted text-center sm:text-left">
+      <div class="scroll-panel reveal-copy page-shell py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted dark:text-dark-muted text-center sm:text-left">
         <span>2 Corinthians 5:7 NIV — For we live by faith, not by sight.</span>
         <span>© 2026 Daniel Jang. All rights reserved.</span>
       </div>
@@ -1361,6 +1757,7 @@
       try {
         var saved = localStorage.getItem('dj-theme');
         if (saved === 'dark') root.classList.add('dark');
+        else if (saved && saved !== 'light') localStorage.removeItem('dj-theme');
       } catch (e) {}
       syncIcon();
 
@@ -1428,6 +1825,8 @@
           factsList.hidden = !open;
           factsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
           factsBtn.textContent = open ? 'Hide fun facts' : 'Fun facts';
+          if (typeof syncPanels === 'function') syncPanels();
+          else if (typeof syncLetters === 'function') syncLetters();
         });
       }
 
@@ -1573,7 +1972,7 @@
         if (descEl) descEl.textContent = t.desc;
         if (stackEl) stackEl.textContent = t.stack;
         if (actionsEl) {
-          actionsEl.innerHTML = '';
+          actionsEl.replaceChildren();
           (t.actions || []).forEach(function (action) {
             var link = document.createElement('a');
             link.href = action.href;
@@ -1581,7 +1980,7 @@
             link.className = 'inline-flex items-center px-3 py-1.5 rounded-md bg-navy text-navy-ink text-xs font-medium hover:text-accent-bright hover:ring-2 hover:ring-accent-bright';
             if (action.href.charAt(0) !== '#') {
               link.target = '_blank';
-              link.rel = 'noreferrer';
+              link.rel = 'noopener noreferrer';
             }
             link.addEventListener('click', function (e) {
               e.stopPropagation();
@@ -1823,13 +2222,12 @@
         else go(1, platterB);
       });
 
-      // Desktop section snap, panel enter/exit, and active nav highlighting.
+      // Free scroll, panel enter/exit, and active nav highlighting.
       var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var headerEl = document.querySelector('header');
       var sections = Array.prototype.slice.call(document.querySelectorAll('[data-scroll-section]'));
       var panels = Array.prototype.slice.call(document.querySelectorAll('.scroll-panel'));
       var scrollLock = false;
-      var wheelAccum = 0;
 
       function headerHeight() {
         return headerEl ? headerEl.offsetHeight : 0;
@@ -1870,25 +2268,199 @@
         window.setTimeout(function () { scrollLock = false; }, reduceMotion ? 0 : 700);
       }
 
+      function clamp01(value) {
+        return Math.max(0, Math.min(1, value));
+      }
+
+      // Split readable copy into letters so scroll can reveal them one at a time.
+      var letterBlocks = [];
+      function splitLetterBlock(block) {
+        if (!block || block.dataset.letterSplit === '1') return;
+        var label = block.textContent.replace(/\s+/g, ' ').trim();
+        if (label && !block.getAttribute('aria-label')) block.setAttribute('aria-label', label);
+        var index = 0;
+        function walk(node) {
+          Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+            if (child.nodeType === 3) {
+              var text = child.nodeValue;
+              if (!text) return;
+              var frag = document.createDocumentFragment();
+              text.split(/(\s+)/).forEach(function (part) {
+                if (!part) return;
+                if (/^\s+$/.test(part)) {
+                  frag.appendChild(document.createTextNode(part));
+                  return;
+                }
+                var word = document.createElement('span');
+                word.className = 'scroll-word';
+                word.setAttribute('aria-hidden', 'true');
+                Array.from(part).forEach(function (ch) {
+                  var letter = document.createElement('span');
+                  letter.className = 'scroll-letter';
+                  letter.style.setProperty('--i', String(index));
+                  letter.textContent = ch;
+                  word.appendChild(letter);
+                  index += 1;
+                });
+                frag.appendChild(word);
+              });
+              node.replaceChild(frag, child);
+            } else if (child.nodeType === 1 && !child.classList.contains('scroll-word') && !child.classList.contains('material-symbols-outlined')) {
+              walk(child);
+            }
+          });
+        }
+        walk(block);
+        block.dataset.letterSplit = '1';
+        letterBlocks.push(block);
+      }
+      function prepareLetterReveals() {
+        if (reduceMotion) return;
+        document.querySelectorAll('.reveal-heading-text, .reveal-copy, #experience h3, #experience article > p, #experience li, #contact .reveal-item span, #fun-facts li').forEach(splitLetterBlock);
+      }
+      // Home letters cascade after the DJ name opens; later letters follow scroll.
+      function cascadeHomeLetters() {
+        var letters = Array.prototype.slice.call(document.querySelectorAll('#home .scroll-letter'));
+        letters.forEach(function (letter, i) {
+          window.setTimeout(function () {
+            letter.style.setProperty('--on', '1');
+          }, 16 * i);
+        });
+      }
+      function syncLetters() {
+        if (reduceMotion) return;
+        var viewH = window.innerHeight;
+        var head = headerHeight();
+        var pageEnded = window.scrollY + viewH >= document.documentElement.scrollHeight - 2;
+        letterBlocks.forEach(function (block) {
+          if (block.closest('#home')) return;
+          if (block.closest('[hidden]')) return;
+          var rect = block.getBoundingClientRect();
+          var section = block.closest('[data-scroll-section]');
+          var progress = clamp01((viewH * 0.98 - rect.top) / (viewH * 0.16));
+          // Experience letters follow the sideways card that is currently in front.
+          if (block.closest('#experience .experience-card') && !document.getElementById('experience').classList.contains('experience-stack')) {
+            progress = parseFloat(block.closest('.experience-card').style.getPropertyValue('--card-on') || '0');
+          } else if (block.closest('#experience') && !document.getElementById('experience').classList.contains('experience-stack')) {
+            // Keep the Experience heading readable as soon as the pin settles.
+            progress = section && section.getBoundingClientRect().top <= head + 12 ? 1 : progress;
+          // The footer sits at the page end, so finish its letters once it is fully on screen.
+          } else if (block.closest('footer')) {
+            var footerBox = block.closest('footer').getBoundingClientRect();
+            progress = (pageEnded || footerBox.bottom <= viewH + 1)
+              ? 1
+              : clamp01((viewH - footerBox.top) / Math.max(1, footerBox.height));
+          } else if (rect.top < viewH * 0.78 && rect.bottom > head) {
+            // Finish a line quickly once it has entered the readable part of the view.
+            progress = 1;
+          } else if (pageEnded && rect.top < viewH && rect.bottom > 0) {
+            // Last lines cannot scroll higher, so finish any letters still on screen.
+            progress = 1;
+          }
+          var letters = block.querySelectorAll('.scroll-letter');
+          var count = letters.length || 1;
+          letters.forEach(function (letter, i) {
+            letter.style.setProperty('--on', String(clamp01(progress * (count + 3) - i)));
+          });
+        });
+      }
+
+      // Drive spotlight strength, iris, zoom, photo settle, and letter reveals from scroll position.
       function syncPanels() {
         var viewH = window.innerHeight;
-        panels.forEach(function (panel) {
-          if (reduceMotion) {
-            panel.classList.add('is-in');
-            panel.classList.remove('is-out-up', 'is-out-down');
-            return;
-          }
-          var rect = panel.getBoundingClientRect();
-          var visible = rect.bottom > 8 && rect.top < viewH - 8;
-          if (visible) {
-            panel.classList.add('is-in');
-            panel.classList.remove('is-out-up', 'is-out-down');
-          } else {
-            panel.classList.remove('is-in');
-            panel.classList.toggle('is-out-up', rect.bottom <= 8);
-            panel.classList.toggle('is-out-down', rect.top >= viewH - 8);
+
+        sections.forEach(function (section) {
+          var rect = section.getBoundingClientRect();
+          // Motion keeps settling until the section sits near the top of the view.
+          var enter = clamp01((viewH * 1.02 - rect.top) / (viewH * 0.86));
+          var mid = (rect.top + rect.bottom) / 2;
+          var spot = clamp01(1 - Math.abs(mid - viewH / 2) / (viewH * 0.78));
+          section.style.setProperty('--enter', String(enter));
+          section.style.setProperty('--spot', String(spot));
+          section.classList.toggle('is-iris', section.id !== 'home' && section.id !== 'experience' && enter < 0.995);
+          if ((reduceMotion || rect.top < viewH * 0.82) && (section.id !== 'home' || heroReady)) {
+            section.classList.add('is-revealed');
           }
         });
+
+        panels.forEach(function (panel) {
+          panel.classList.add('is-in');
+          panel.classList.remove('is-out-up', 'is-out-down');
+        });
+
+        var footer = document.querySelector('footer');
+        if (footer) {
+          var footerRect = footer.getBoundingClientRect();
+          var footerEnter = clamp01((viewH * 0.98 - footerRect.top) / (viewH * 0.4));
+          footer.style.setProperty('--enter', String(footerEnter));
+        }
+        syncExperience();
+        syncLetters();
+      }
+
+      // Map vertical scroll through Experience onto a sideways card track.
+      function syncExperience() {
+        var section = document.getElementById('experience');
+        var wrap = section && section.querySelector('.experience-track-wrap');
+        var track = section && section.querySelector('.experience-track');
+        if (!section || !wrap || !track) return;
+        var cards = Array.prototype.slice.call(track.querySelectorAll('.experience-card'));
+        var tallest = 0;
+        cards.forEach(function (card) {
+          // Measure the natural copy height so a stretched card cannot force a stack.
+          var prevHeight = card.style.height;
+          card.style.height = 'auto';
+          tallest = Math.max(tallest, card.scrollHeight);
+          card.style.height = prevHeight;
+        });
+        var heading = section.querySelector('h2');
+        var budget = window.innerHeight - headerHeight() - (heading ? heading.offsetHeight : 60) - 72;
+        // Stack the roles when a full card cannot fit in the pinned frame.
+        var needsStack = reduceMotion || tallest > budget + 8;
+        if (section.classList.contains('experience-stack') && tallest > budget - 8) needsStack = true;
+        section.classList.toggle('experience-stack', needsStack && !reduceMotion);
+        if (reduceMotion || needsStack) {
+          section.style.setProperty('--exp-shift', '0');
+          cards.forEach(function (card) {
+            card.style.setProperty('--card-on', '1');
+          });
+          return;
+        }
+        var pin = section.querySelector('.experience-pin');
+        var travel = Math.max(1, section.offsetHeight - (pin ? pin.offsetHeight : window.innerHeight));
+        var progress = clamp01((headerHeight() - section.getBoundingClientRect().top) / travel);
+        // Hold each fully shown card for a short scroll, then slide to the next one.
+        var slide = experienceSlideProgress(progress, cards.length);
+        // Use layout offsets so card scale does not shrink the sideways travel.
+        var last = cards[cards.length - 1];
+        var maxShift = last ? Math.max(0, last.offsetLeft + last.offsetWidth - wrap.clientWidth) : 0;
+        var slideMax = Math.max(1, cards.length - 1);
+        section.style.setProperty('--exp-shift', String((slide / slideMax) * maxShift));
+        cards.forEach(function (card, i) {
+          var cardOn = cards.length < 2 ? 1 : 1 - Math.min(1, Math.abs(slide - i));
+          card.style.setProperty('--card-on', String(cardOn));
+        });
+      }
+
+      // Keep BA still for a moment after Experience opens, then pause briefly on each full card.
+      function experienceSlideProgress(raw, count) {
+        if (count < 2) return 0;
+        var startHold = 0.08;
+        var cardHold = 0.05;
+        var endHold = 0.07;
+        var holdSum = startHold + endHold + cardHold * Math.max(0, count - 2);
+        var slideEach = (1 - holdSum) / (count - 1);
+        var t = raw;
+        if (t <= startHold) return 0;
+        t -= startHold;
+        for (var i = 0; i < count - 1; i++) {
+          if (t <= slideEach) return i + (slideEach ? t / slideEach : 1);
+          t -= slideEach;
+          var hold = i === count - 2 ? endHold : cardHold;
+          if (t <= hold) return i + 1;
+          t -= hold;
+        }
+        return count - 1;
       }
 
       function syncNav() {
@@ -1931,6 +2503,9 @@
         heroExpanding = false;
         root.classList.remove('hero-lock');
         root.classList.add('hero-ready');
+        var homeSection = document.getElementById('home');
+        if (homeSection) homeSection.classList.add('is-revealed');
+        cascadeHomeLetters();
         var waiters = heroExpandWaiters.slice();
         heroExpandWaiters = [];
         waiters.forEach(function (fn) { fn(); });
@@ -1976,12 +2551,12 @@
         document.body.removeChild(probe);
         return width;
       }
-      // Size the intro DJ so those two letters fill most of the centered hero width.
+      // Size the intro DJ so those two letters fill most of the hero shell, leaving room for the scroll arrow.
       function fitHeroIntroSize() {
         if (!heroName || heroName.classList.contains('is-shrunk') || reduceMotion) return;
         var panel = heroName.closest('.page-shell') || heroName.parentElement;
         var panelRect = panel.getBoundingClientRect();
-        var available = Math.max(0, panelRect.width - 32);
+        var available = Math.max(0, panelRect.width - 56);
         var widthAt100 = measureHeroTextWidth(100, false);
         if (!widthAt100 || !available) return;
         var size = Math.max(96, Math.min(420, (available / widthAt100) * 100 * 0.96));
@@ -2031,9 +2606,15 @@
       }
 
       if (!reduceMotion) root.classList.add('scroll-ready');
+      prepareLetterReveals();
       panels.forEach(function (panel) {
         if (panel.closest('#home')) panel.classList.add('is-in');
       });
+      if (reduceMotion || heroReady) {
+        var homeSection = document.getElementById('home');
+        if (homeSection) homeSection.classList.add('is-revealed');
+        if (!reduceMotion) cascadeHomeLetters();
+      }
       syncPanels();
       syncNav();
       window.addEventListener('scroll', function () {
@@ -2082,39 +2663,20 @@
         if (!heroReady) {
           e.preventDefault();
           if (e.deltaY > 0) expandHeroName();
-          return;
         }
-        if (reduceMotion || window.innerWidth < 768) return;
-        if (scrollLock) {
-          e.preventDefault();
-          return;
-        }
-        if (mobileNav && !mobileNav.hidden) return;
-        if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-
-        var index = currentSectionIndex();
-        var section = sections[index];
-        if (!section) return;
-        var rect = section.getBoundingClientRect();
-        var head = headerHeight();
-        var goingDown = e.deltaY > 0;
-
-        if (goingDown && rect.bottom > window.innerHeight + 4) return;
-        if (!goingDown && rect.top < head - 4) return;
-        if (goingDown && index === sections.length - 1 && window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 4) return;
-
-        var next = goingDown ? index + 1 : index - 1;
-        if (next < 0 || next >= sections.length) return;
-
-        wheelAccum += e.deltaY;
-        if (Math.abs(wheelAccum) < 40) {
-          e.preventDefault();
-          return;
-        }
-        e.preventDefault();
-        wheelAccum = 0;
-        goToSection(next);
       }, { passive: false });
+
+      // The hero arrow expands the name, then later just nudges the page downward.
+      var heroCue = document.getElementById('hero-scroll-cue');
+      if (heroCue) {
+        heroCue.addEventListener('click', function () {
+          if (!heroReady) {
+            expandHeroName();
+            return;
+          }
+          window.scrollBy({ top: Math.round(window.innerHeight * 0.72), behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
+      }
 
       // Faint headsets spawn at the cursor, spin, and drift off-screen.
       (function setupHeadphoneField() {
