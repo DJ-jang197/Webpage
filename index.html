@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Daniel Jang — Portfolio</title>
+  <title>Daniel Jang: Portfolio</title>
   <!-- Apply the saved theme before paint so the page does not flash the wrong colors. -->
   <script>
     (function () {
@@ -73,6 +73,9 @@
         scroll-snap-type: none;
       }
       html.facts-open {
+        scroll-snap-type: none;
+      }
+      html.is-auto-scrolling {
         scroll-snap-type: none;
       }
       [data-scroll-section] {
@@ -1813,7 +1816,7 @@
             <article id="project-card" role="button" tabindex="0" class="rounded-md bg-navy-inset p-5 md:p-6 flex flex-col gap-3 group overflow-hidden hover:ring-2 hover:ring-accent-bright transition-opacity duration-200">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h3 id="project-title" class="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-navy-ink group-hover:text-accent-bright transition-colors">
-                  Scout! — Indoor Navigation for the Blind
+                  Scout!: Indoor Navigation for the Blind
                 </h3>
                 <span id="project-date" class="font-mono text-xs text-navy-muted shrink-0">Sep 2026</span>
               </div>
@@ -1873,7 +1876,7 @@
     <!-- Footer verse and copyright, matching the previous site. -->
     <footer class="w-full bg-canvas dark:bg-dark-canvas">
       <div class="scroll-panel reveal-copy page-shell py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted dark:text-dark-muted text-center sm:text-left">
-        <span>2 Corinthians 5:7 NIV — For we live by faith, not by sight.</span>
+        <span>2 Corinthians 5:7 NIV: For we live by faith, not by sight.</span>
         <span>© 2026 Daniel Jang. All rights reserved.</span>
       </div>
     </footer>
@@ -1992,7 +1995,7 @@
       // Project deck content, including tracks and outbound links from the previous site.
       var TRACKS = [
         {
-          title: 'Scout! — Indoor Navigation for the Blind',
+          title: 'Scout!: Indoor Navigation for the Blind',
           date: 'Sep 2026',
           subtitle: '3rd Place at Hackathon',
           desc: 'Built an indoor navigation prototype for people who are blind that runs without beacons or installed sensors, treating the phone\u2019s rear camera as a live perception layer. Kept the vision work on the device: a compressed frame feeds YOLO through ONNX Runtime for obstacles, Google ML Kit reads signs, and Gemini Flash only steps in when the on-device read is unsure or too slow. Placed 3rd at the hackathon with a working ARCore build that reads signs, calls out trip hazards, and speaks directions, with no hardware required in the building.',
@@ -2019,7 +2022,7 @@
           actions: []
         },
         {
-          title: 'Siel — Digital Biographer',
+          title: 'Siel: Digital Biographer',
           date: 'May 2026',
           subtitle: 'Photo-driven journaling platform',
           desc: 'Designed a photo-driven journaling platform, using in-memory processing to extract metadata without committing sensitive media to disk, eliminating the local data footprint. Developed a high-concurrency metadata pipeline in Java 17 using ParallelStreams to execute multi-threaded EXIF extraction, significantly reducing processing time for bulk image batches. Hardened system security via Argon2id hashing and RS256 asymmetric JWT signing, integrating the Gemini API to generate journal narratives within a secure environment.',
@@ -2028,7 +2031,7 @@
           actions: [{ label: 'View source', href: 'https://github.com/DJ-jang197/Gallery_Recap' }]
         },
         {
-          title: 'UCEY — Planner-facing Interface',
+          title: 'UCEY: Planner-facing Interface',
           date: 'Mar 2026',
           subtitle: 'Urban planning web app',
           desc: 'Designed and built an urban planning web app that locates and estimates costs for underutilized sites (e.g., brownfields) in major cities using TypeScript and React. Owned the front-end, integrating APIs into an interactive map experience.',
@@ -2040,7 +2043,7 @@
           ]
         },
         {
-          title: 'YSafe — Navigation App',
+          title: 'YSafe: Navigation App',
           date: 'Feb 2026',
           subtitle: 'Safe pedestrian routing',
           desc: 'Developed a navigation web app and an AI assistant using Dart, integrating Google APIs to visualize safe and time-efficient pedestrian routes. Optimized route generation by extracting large datasets from York Region Open Data (past 5 years) to improve accuracy for end users.',
@@ -2049,7 +2052,7 @@
           actions: [{ label: 'View source', href: 'https://github.com/DJ-jang197/yorkuhacks' }]
         },
         {
-          title: "Mappin' — Destination Notifier",
+          title: "Mappin': Destination Notifier",
           date: 'Apr 2026',
           subtitle: 'Arrival alarm for Google Maps',
           desc: 'Designed a location-arrival alarm as both a Chrome Extension (MV3) for desktop Google Maps and a PWA for mobile. Extracted destination coordinates from Google Maps links across multiple URL formats, with a fallback for desktop browsers to cover all common share types. Built arrival detection using Haversine distance to check how close the user is, with an adjustable radius from 50m to 2000m that triggers sound, vibration, and browser notifications.',
@@ -2061,7 +2064,7 @@
           title: 'Personal Website',
           date: 'Early 2025',
           subtitle: 'Background, projects, and contact',
-          desc: 'A personal site for background, projects, and contact \u2014 built with HTML, CSS, and JavaScript. Projects and the deck UI live on this page; home focuses on the intro and r\u00e9sum\u00e9.',
+          desc: 'A personal site for background, projects, and contact: built with HTML, CSS, and JavaScript. Projects and the deck UI live on this page; home focuses on the intro and r\u00e9sum\u00e9.',
           stack: 'HTML \u00b7 CSS \u00b7 JavaScript',
           bpm: '110.0 BPM',
           actions: [{ label: 'View home', href: '#home' }]
@@ -2366,7 +2369,7 @@
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
         if (experienceIsActive()) {
           e.preventDefault();
-          goToExperienceCard(experienceActiveIndex + (e.key === 'ArrowRight' ? 1 : -1));
+          stepExperience(e.key === 'ArrowRight' ? 1 : -1);
           return;
         }
         if (!projectsAreActive()) return;
@@ -2382,6 +2385,25 @@
       var panels = Array.prototype.slice.call(document.querySelectorAll('.scroll-panel'));
       var scrollLock = false;
       var experienceActiveIndex = 0;
+      var experienceSlide = 0;
+      var autoScrollTimer = null;
+
+      function releaseAutoScroll() {
+        if (autoScrollTimer) {
+          window.clearTimeout(autoScrollTimer);
+          autoScrollTimer = null;
+        }
+        root.classList.remove('is-auto-scrolling');
+      }
+
+      function beginAutoScroll(targetTop) {
+        if (reduceMotion || Math.abs(window.scrollY - targetTop) <= 1) return;
+        releaseAutoScroll();
+        root.classList.add('is-auto-scrolling');
+        autoScrollTimer = window.setTimeout(releaseAutoScroll, 900);
+      }
+
+      window.addEventListener('scrollend', releaseAutoScroll);
 
       function headerHeight() {
         return headerEl ? headerEl.offsetHeight : 0;
@@ -2414,9 +2436,11 @@
           return;
         }
         index = Math.max(0, Math.min(sections.length - 1, index));
+        var targetTop = sectionTop(sections[index]);
         scrollLock = true;
+        beginAutoScroll(targetTop);
         window.scrollTo({
-          top: sectionTop(sections[index]),
+          top: targetTop,
           behavior: reduceMotion ? 'auto' : 'smooth'
         });
         window.setTimeout(function () { scrollLock = false; }, reduceMotion ? 0 : 700);
@@ -2577,6 +2601,7 @@
         section.classList.toggle('experience-stack', needsStack && !reduceMotion);
         if (reduceMotion || needsStack) {
           section.style.setProperty('--exp-shift', '0');
+          experienceSlide = 0;
           experienceActiveIndex = 0;
           cards.forEach(function (card) {
             card.style.setProperty('--card-on', '1');
@@ -2588,6 +2613,7 @@
         var progress = clamp01((headerHeight() - section.getBoundingClientRect().top) / travel);
         // Hold each fully shown card for a short scroll, then slide to the next one.
         var slide = experienceSlideProgress(progress, cards.length);
+        experienceSlide = slide;
         experienceActiveIndex = Math.round(slide);
         // Use layout offsets so card scale does not shrink the sideways travel.
         var last = cards[cards.length - 1];
@@ -2631,9 +2657,18 @@
       }
 
       function experienceCardProgress(index, count) {
+        if (index <= 0) return 0;
         var timing = experienceTiming(count);
         var hold = index === count - 1 ? timing.endHold : timing.cardHold;
         return timing.startHold + index * timing.slideEach + Math.max(0, index - 1) * timing.cardHold + hold / 2;
+      }
+
+      function stepExperience(delta) {
+        if (delta < 0 && experienceActiveIndex === 0 && experienceSlide > 0.02) {
+          goToExperienceCard(0);
+          return;
+        }
+        goToExperienceCard(experienceActiveIndex + delta);
       }
 
       function experienceIsActive() {
@@ -2658,6 +2693,7 @@
         var pin = section.querySelector('.experience-pin');
         var travel = Math.max(1, section.offsetHeight - (pin ? pin.offsetHeight : window.innerHeight));
         var top = sectionTop(section) + experienceCardProgress(index, cards.length) * travel;
+        beginAutoScroll(top);
         window.scrollTo({
           top: top,
           behavior: reduceMotion ? 'auto' : 'smooth'
@@ -2666,7 +2702,7 @@
 
       document.querySelectorAll('[data-experience-step]').forEach(function (button) {
         button.addEventListener('click', function () {
-          goToExperienceCard(experienceActiveIndex + Number(button.getAttribute('data-experience-step')));
+          stepExperience(Number(button.getAttribute('data-experience-step')));
         });
       });
 
