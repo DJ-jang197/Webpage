@@ -69,9 +69,19 @@
       html {
         scroll-snap-type: y mandatory;
       }
+      html.hero-photos-focus {
+        scroll-snap-type: none;
+      }
+      html.facts-open {
+        scroll-snap-type: none;
+      }
       [data-scroll-section] {
         scroll-snap-align: start;
         scroll-snap-stop: always;
+      }
+      #hero-photos {
+        scroll-snap-align: start;
+        scroll-margin-top: -1rem;
       }
     }
     /* The hidden attribute must win over utility display classes such as flex. */
@@ -1438,9 +1448,14 @@
 
           <!-- Bio, CTAs, and photos wait until the name has finished expanding. -->
           <div class="hero-after w-full flex flex-col items-start gap-8">
-          <p class="reveal-copy text-lg text-muted dark:text-dark-muted leading-relaxed w-full text-pretty">
-            Computer Science at the University of Waterloo (2025 – 2030), seeking a Summer 2027 co-op. Focused on cybersecurity, full-stack systems, and thoughtful software.
-          </p>
+            <div class="flex flex-col gap-1 w-full">
+              <p class="reveal-copy text-lg text-muted dark:text-dark-muted leading-relaxed w-full text-pretty">
+                Computer Science at the University of Waterloo (2025 – 2030), seeking a Summer 2027 co-op. Focused on cybersecurity, full-stack systems, and thoughtful software.
+              </p>
+              <p class="reveal-copy font-mono text-sm text-ink dark:text-dark-ink leading-relaxed">
+                Java · Python · C · C++ · JavaScript · TypeScript · Ruby · React · Dart · HTML/CSS · SQL · Bash · Linux
+              </p>
+            </div>
 
           <!-- Résumé and projects CTAs share the same accent fill and hover ring. -->
           <div class="reveal-item flex flex-wrap items-center justify-start gap-3" style="--reveal-delay: 0.08s">
@@ -1482,24 +1497,25 @@
 
           <div class="flex flex-col items-start text-left gap-5 w-full">
             <p class="reveal-copy text-2xl font-display font-semibold tracking-tight leading-snug text-ink dark:text-dark-ink text-pretty" style="--reveal-delay: 0.08s">
-              As technology becomes more accessible, the need for secure, thoughtful systems grows.
+              As technology becomes more accessible, the need for secure, dependable systems grows.
             </p>
             <p class="reveal-copy text-base text-muted dark:text-dark-muted leading-relaxed text-pretty" style="--reveal-delay: 0.14s">
-              I am studying Computer Science at Waterloo with a focus on cybersecurity, driven by the belief that as technology becomes more accessible, the need for secure, thoughtful systems grows. I also have a strong interest in software development and data science.
+              I am studying Computer Science at Waterloo with a focus on cybersecurity, driven by the belief that as technology becomes more accessible, the need for secure, dependable systems grows. I also have a strong interest in software development and data science.
             </p>
             <p class="reveal-copy text-base text-muted dark:text-dark-muted leading-relaxed text-pretty" style="--reveal-delay: 0.2s">
               I thrive in collaborative environments and am motivated by challenges that require both technical expertise and creative problem-solving.
             </p>
-            <p class="reveal-copy font-mono text-xs text-ink dark:text-dark-ink leading-relaxed pt-2" style="--reveal-delay: 0.26s">
-              Java · Python · C · C++ · JavaScript · TypeScript · Ruby · React · Dart · HTML/CSS · SQL · Bash · Linux
-            </p>
-            <a href="https://open.spotify.com/user/31x6uadymxfzvubcd6uhwyifkrmu" target="_blank" rel="noopener noreferrer" class="reveal-item inline-flex items-center gap-2 self-start px-4 py-2 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent" style="--reveal-delay: 0.3">
+            <a href="https://open.spotify.com/user/31x6uadymxfzvubcd6uhwyifkrmu" target="_blank" rel="noopener noreferrer" class="reveal-item inline-flex items-center gap-2 self-start px-5 py-3 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent" style="--reveal-delay: 0.3">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5"></circle>
+                <path d="M6.7 9.4c3.7-1.1 7.7-.6 10.9 1.1M7.5 12.1c2.9-.8 6.1-.4 8.8 1M8.3 14.8c2.1-.5 4.4-.2 6.4.7"></path>
+              </svg>
               <span>Spotify</span>
               <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_outward</span>
             </a>
             <div class="reveal-item flex flex-col items-start gap-3 w-full" style="--reveal-delay: 0.34">
-              <button id="fun-facts-toggle" type="button" aria-expanded="false" aria-controls="fun-facts" class="inline-flex items-center gap-2 self-start px-4 py-2 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent">
-                Fun facts
+              <button id="fun-facts-toggle" type="button" aria-expanded="false" aria-controls="fun-facts" class="inline-flex items-center gap-2 self-start px-5 py-3 rounded-md bg-canvas dark:bg-dark-canvas text-ink dark:text-dark-ink text-sm font-medium tracking-tight hover:text-accent dark:hover:text-dark-accent hover:ring-2 hover:ring-accent dark:hover:ring-dark-accent">
+                Fun Facts!
               </button>
               <!-- Hidden until toggled, so the closed state leaves no empty block. -->
               <ul id="fun-facts" hidden class="flex flex-col gap-2 text-sm text-muted dark:text-dark-muted leading-relaxed text-left w-full">
@@ -1846,6 +1862,7 @@
         factsBtn.addEventListener('click', function () {
           var open = factsList.hidden;
           factsList.hidden = !open;
+          root.classList.toggle('facts-open', open);
           factsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
           factsBtn.textContent = open ? 'Hide fun facts' : 'Fun facts';
           if (typeof syncPanels === 'function') syncPanels();
@@ -2347,7 +2364,7 @@
         letters.forEach(function (letter, i) {
           window.setTimeout(function () {
             letter.style.setProperty('--on', '1');
-          }, 16 * i);
+          }, 8 * i);
         });
       }
       function syncLetters() {
@@ -2361,8 +2378,10 @@
           var rect = block.getBoundingClientRect();
           var section = block.closest('[data-scroll-section]');
           var progress = clamp01((viewH * 0.98 - rect.top) / (viewH * 0.16));
+          if (block.closest('#fun-facts')) {
+            progress = 1;
           // Experience letters follow the sideways card that is currently in front.
-          if (block.closest('#experience .experience-card') && !document.getElementById('experience').classList.contains('experience-stack')) {
+          } else if (block.closest('#experience .experience-card') && !document.getElementById('experience').classList.contains('experience-stack')) {
             progress = parseFloat(block.closest('.experience-card').style.getPropertyValue('--card-on') || '0');
           } else if (block.closest('#experience') && !document.getElementById('experience').classList.contains('experience-stack')) {
             // Keep the Experience heading readable as soon as the pin settles.
@@ -2658,6 +2677,10 @@
         syncNav();
       });
       window.addEventListener('keydown', function (e) {
+        if (root.classList.contains('hero-photos-focus') &&
+            ['ArrowDown', 'PageDown', ' ', 'End', 'ArrowUp', 'PageUp', 'Home'].indexOf(e.key) !== -1) {
+          root.classList.remove('hero-photos-focus');
+        }
         if (heroReady) return;
         if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ' || e.key === 'End') {
           e.preventDefault();
@@ -2666,6 +2689,7 @@
       });
       var heroTouchY = 0;
       window.addEventListener('touchstart', function (e) {
+        root.classList.remove('hero-photos-focus');
         if (!e.touches.length) return;
         heroTouchY = e.touches[0].clientY;
       }, { passive: true });
@@ -2683,12 +2707,14 @@
           var target = document.getElementById(id);
           if (!target || !target.hasAttribute('data-scroll-section')) return;
           e.preventDefault();
+          root.classList.remove('hero-photos-focus');
           goToSection(sections.indexOf(target));
           if (history.replaceState) history.replaceState(null, '', '#' + id);
         });
       });
 
       window.addEventListener('wheel', function (e) {
+        root.classList.remove('hero-photos-focus');
         if (!heroReady) {
           e.preventDefault();
           if (e.deltaY > 0) expandHeroName();
@@ -2701,7 +2727,8 @@
         function scrollToHeroPhotos() {
           var photos = document.getElementById('hero-photos');
           if (!photos) return;
-          var top = window.scrollY + photos.getBoundingClientRect().top - headerHeight();
+            if (!reduceMotion) root.classList.add('hero-photos-focus');
+          var top = window.scrollY + photos.getBoundingClientRect().top - headerHeight() - 16;
           window.scrollTo({
             top: Math.max(0, top),
             behavior: reduceMotion ? 'auto' : 'smooth'
@@ -2709,7 +2736,10 @@
         }
         heroCue.addEventListener('click', function () {
           if (!heroReady) {
-            expandHeroName(scrollToHeroPhotos);
+            expandHeroName(function () {
+              // Measure after the home reveal scale settles, so the scroll target matches the final layout.
+              window.setTimeout(scrollToHeroPhotos, 850);
+            });
             return;
           }
           scrollToHeroPhotos();
