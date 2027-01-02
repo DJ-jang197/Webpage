@@ -23,7 +23,15 @@
   </head>
   <body>
     <!-- Return path to the one-page portfolio. -->
-    <p class="calc-back"><a href="index.html">← Back to portfolio</a></p>
+    <p class="calc-back"><a id="calc-back-link" href="index.html">← Back to portfolio</a></p>
+    <script>
+      (function () {
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+          var back = document.getElementById('calc-back-link');
+          if (back) back.setAttribute('href', './');
+        }
+      })();
+    </script>
     <header>
       <h1>Calculator</h1>
       <p class="calc-byline">By DJ</p>

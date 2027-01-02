@@ -83,8 +83,8 @@
         scroll-snap-stop: always;
       }
       #hero-photos {
-        scroll-snap-align: start;
-        scroll-margin-top: -1rem;
+        scroll-snap-align: end;
+        scroll-margin-bottom: 2.5rem;
       }
     }
     /* The hidden attribute must win over utility display classes such as flex. */
@@ -103,10 +103,10 @@
       direction: ltr;
       vertical-align: middle;
     }
-    /* Each section holds a moving spotlight and can iris open as it enters. */
+    /* Each section holds a moving spotlight and can iris open as it enters. Use clip so child snaps and sticky work. */
     [data-scroll-section] {
       position: relative;
-      overflow: hidden;
+      overflow: clip;
     }
     /* Keep About at least one viewport tall below the sticky header so Experience does not peek in when snapped. */
     #about {
@@ -407,6 +407,7 @@
     #experience.experience-stack .experience-card {
       flex-basis: auto;
       height: auto;
+      padding: 1.25rem;
       overflow: visible;
       opacity: 1;
       transform: none;
@@ -477,6 +478,12 @@
       }
       .reveal-heading::after {
         width: 2.75rem;
+      }
+      #headphone-field {
+        display: none;
+      }
+      a, button, [role="button"] {
+        transition: none;
       }
     }
     /* Crosshair cursor across the page, including links, buttons, and cards. */
@@ -1523,10 +1530,10 @@
     <main class="flex-1 w-full flex flex-col">
 
       <!-- Home: intro, resume CTA, and three photos in a row. -->
-      <section id="home" data-scroll-section="home" class="w-full bg-canvas dark:bg-dark-canvas overflow-hidden">
+      <section id="home" data-scroll-section="home" class="w-full bg-canvas dark:bg-dark-canvas">
         <!-- Soft spotlight sits behind the home content and follows scroll. -->
         <span class="section-spotlight" aria-hidden="true"></span>
-        <div class="scroll-panel is-in relative page-shell pt-12 pb-8 flex flex-col items-start gap-8">
+        <div class="scroll-panel is-in relative page-shell pt-12 pb-16 sm:pb-24 flex flex-col items-start gap-8">
           <div class="hero-stage relative z-10 flex flex-col items-start gap-3">
             <div class="hero-name-row flex flex-col items-start gap-1 sm:gap-2">
               <p class="hero-hello font-display text-ink dark:text-dark-ink">Hey, I'm</p>
@@ -1547,7 +1554,7 @@
 
           <!-- Bio, CTAs, and photos wait until the name has finished expanding. -->
           <div class="hero-after w-full flex flex-col items-start gap-8">
-            <div class="flex flex-col gap-1 w-full">
+            <div id="hero-blurb" class="flex flex-col gap-1 w-full">
               <p class="reveal-copy text-lg text-muted dark:text-dark-muted leading-relaxed w-full text-pretty">
                 Computer Science at the University of Waterloo (2025 – 2030), seeking a Summer 2027 co-op. Focused on cybersecurity, full-stack systems, and thoughtful software.
               </p>
@@ -1851,7 +1858,7 @@
             <div class="flex flex-col gap-2 w-full pt-1 text-left">
               <a href="mailto:fordanjang@gmail.com" class="reveal-item ui-card-link px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group" style="--reveal-delay: 0.16">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">Email (Preferred)</span>
-                <span class="inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent break-all" aria-label="d2jang@uwaterloo.ca">d2jang@uwaterloo.ca<span class="material-symbols-outlined text-base shrink-0" aria-hidden="true">arrow_outward</span></span>
+                <span class="inline-flex items-center gap-1.5 text-sm sm:text-base font-medium text-ink dark:text-dark-ink group-hover:text-accent dark:group-hover:text-dark-accent break-all" aria-label="fordanjang@gmail.com">fordanjang@gmail.com<span class="material-symbols-outlined text-base shrink-0" aria-hidden="true">arrow_outward</span></span>
               </a>
               <a href="https://www.linkedin.com/in/daniel-jang197" target="_blank" rel="noopener noreferrer" class="reveal-item ui-card-link px-5 py-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4 group" style="--reveal-delay: 0.22">
                 <span class="font-mono text-xs uppercase tracking-wider text-muted dark:text-dark-muted group-hover:text-accent dark:group-hover:text-dark-accent">LinkedIn</span>
@@ -1890,6 +1897,59 @@
       var toggle = document.getElementById('theme-toggle');
       var icon = document.getElementById('theme-icon');
       var root = document.documentElement;
+
+      // Clean section URL helpers (/about, /experience, /projects, /contact, and base path for home).
+      var ROUTE_IDS = ['home', 'about', 'experience', 'projects', 'contact'];
+      var canUseCleanUrls = (location.protocol === 'http:' || location.protocol === 'https:') && !!window.history && !!history.replaceState;
+      var routeReady = false;
+      var lastRouteId = '';
+
+      function detectBasePath() {
+        var p = location.pathname;
+        p = p.replace(/\/index\.html$/i, '/');
+        p = p.replace(/\/(home|about|experience|projects|contact)\/?$/i, '/');
+        if (!p.endsWith('/')) p += '/';
+        return p;
+      }
+
+      var SITE_BASE = canUseCleanUrls ? detectBasePath() : '';
+
+      function isValidRoute(id) {
+        return ROUTE_IDS.indexOf(id) !== -1;
+      }
+
+      function routeUrl(id) {
+        if (!canUseCleanUrls) return '#' + id;
+        return id === 'home' ? SITE_BASE : SITE_BASE + id.charAt(0).toUpperCase() + id.slice(1);
+      }
+
+      function setRouteUrl(id) {
+        if (!canUseCleanUrls || !isValidRoute(id)) return;
+        lastRouteId = id;
+        var next = routeUrl(id);
+        if (location.pathname !== next || location.hash) {
+          history.replaceState(null, '', next);
+        }
+      }
+
+      function readInitialRoute() {
+        var saved = '';
+        try {
+          saved = (sessionStorage.getItem('dj-route') || '').toLowerCase();
+          sessionStorage.removeItem('dj-route');
+        } catch (e) {}
+        if (isValidRoute(saved)) return saved;
+        var pathMatch = location.pathname.match(/\/(home|about|experience|projects|contact)\/?$/i);
+        if (pathMatch) {
+          var slug = pathMatch[1].toLowerCase();
+          if (isValidRoute(slug)) return slug;
+        }
+        var hash = (location.hash || '').replace(/^#/, '').toLowerCase();
+        if (isValidRoute(hash)) return hash;
+        return '';
+      }
+
+      var initialRoute = readInitialRoute();
 
       function syncIcon() {
         if (!icon) return;
@@ -2118,7 +2178,9 @@
           actionsEl.replaceChildren();
           (t.actions || []).forEach(function (action) {
             var link = document.createElement('a');
-            link.href = action.href;
+            var isSectionLink = action.href.charAt(0) === '#';
+            var sectionId = isSectionLink ? action.href.slice(1) : '';
+            link.href = isSectionLink ? routeUrl(sectionId) : action.href;
             link.className = 'ui-btn';
             var labelEl = document.createElement('span');
             labelEl.textContent = action.label;
@@ -2126,21 +2188,20 @@
             var arrowEl = document.createElement('span');
             arrowEl.className = 'material-symbols-outlined text-base';
             arrowEl.setAttribute('aria-hidden', 'true');
-            arrowEl.textContent = action.href.charAt(0) === '#' ? 'arrow_upward' : 'arrow_outward';
+            arrowEl.textContent = isSectionLink ? 'arrow_upward' : 'arrow_outward';
             link.appendChild(arrowEl);
-            if (action.href.charAt(0) !== '#') {
+            if (!isSectionLink) {
               link.target = '_blank';
               link.rel = 'noopener noreferrer';
             }
             link.addEventListener('click', function (e) {
               e.stopPropagation();
-              if (action.href.charAt(0) === '#') {
-                var id = action.href.slice(1);
-                var target = document.getElementById(id);
+              if (isSectionLink) {
+                var target = document.getElementById(sectionId);
                 if (target && typeof goToSection === 'function') {
                   e.preventDefault();
                   goToSection(sections.indexOf(target));
-                  if (history.replaceState) history.replaceState(null, '', '#' + id);
+                  setRouteUrl(sectionId);
                 }
               }
             });
@@ -2709,11 +2770,15 @@
       function syncNav() {
         var current = sections[currentSectionIndex()];
         var id = current && current.id;
-        document.querySelectorAll('nav a[href^="#"]').forEach(function (link) {
-          var active = link.getAttribute('href') === '#' + id;
+        document.querySelectorAll('nav a[data-section-id], nav a[href^="#"]').forEach(function (link) {
+          var linkId = link.dataset.sectionId || (link.getAttribute('href') || '').slice(1);
+          var active = linkId === id;
           link.classList.toggle('text-accent', active);
           link.classList.toggle('dark:text-dark-accent', active);
         });
+        if (routeReady && !scrollLock && id && id !== lastRouteId) {
+          setRouteUrl(id);
+        }
       }
 
       // Measure the hidden name pieces so DJ can expand to the full width of Daniel Jang.
@@ -2865,6 +2930,30 @@
         if (!reduceMotion) cascadeHomeLetters();
       }
       syncPanels();
+      if (initialRoute && initialRoute !== 'home') {
+        var initialTarget = document.getElementById(initialRoute);
+        if (initialTarget) {
+          heroReady = true;
+          heroExpanding = false;
+          root.classList.remove('hero-lock');
+          root.classList.add('hero-ready');
+          if (heroHello) heroHello.classList.add('is-shrunk');
+          if (heroName) {
+            heroName.classList.add('is-open');
+            heroName.classList.add('is-shrunk');
+            measureHeroName();
+          }
+          var initialHome = document.getElementById('home');
+          if (initialHome) initialHome.classList.add('is-revealed');
+          if (!reduceMotion) cascadeHomeLetters();
+          window.scrollTo({ top: sectionTop(initialTarget), behavior: 'auto' });
+          syncPanels();
+        }
+        setRouteUrl(initialRoute);
+      } else if (canUseCleanUrls && (initialRoute === 'home' || /\/index\.html$/i.test(location.pathname) || location.hash === '#home')) {
+        setRouteUrl('home');
+      }
+      routeReady = true;
       syncNav();
       window.addEventListener('scroll', function () {
         if (!heroReady && window.scrollY !== 0) window.scrollTo(0, 0);
@@ -2903,14 +2992,16 @@
       });
 
       document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+        var id = link.getAttribute('href').slice(1);
+        var target = document.getElementById(id);
+        if (!target || !target.hasAttribute('data-scroll-section')) return;
+        link.dataset.sectionId = id;
+        if (canUseCleanUrls) link.setAttribute('href', routeUrl(id));
         link.addEventListener('click', function (e) {
-          var id = link.getAttribute('href').slice(1);
-          var target = document.getElementById(id);
-          if (!target || !target.hasAttribute('data-scroll-section')) return;
           e.preventDefault();
           root.classList.remove('hero-photos-focus');
           goToSection(sections.indexOf(target));
-          if (history.replaceState) history.replaceState(null, '', '#' + id);
+          setRouteUrl(id);
         });
       });
 
@@ -2922,28 +3013,23 @@
         }
       }, { passive: false });
 
-      // The hero arrow expands the name if needed, then brings the photo row into view.
+      // The hero arrow expands the name and keeps the revealed hero at the top of the page.
       var heroCue = document.getElementById('hero-scroll-cue');
       if (heroCue) {
-        function scrollToHeroPhotos() {
-          var photos = document.getElementById('hero-photos');
-          if (!photos) return;
-            if (!reduceMotion) root.classList.add('hero-photos-focus');
-          var top = window.scrollY + photos.getBoundingClientRect().top - headerHeight() - 16;
+        function scrollToHeroTop() {
+          root.classList.remove('hero-photos-focus');
+          beginAutoScroll(0);
           window.scrollTo({
-            top: Math.max(0, top),
+            top: 0,
             behavior: reduceMotion ? 'auto' : 'smooth'
           });
         }
         heroCue.addEventListener('click', function () {
           if (!heroReady) {
-            expandHeroName(function () {
-              // Measure after the home reveal scale settles, so the scroll target matches the final layout.
-              window.setTimeout(scrollToHeroPhotos, 850);
-            });
+            expandHeroName(scrollToHeroTop);
             return;
           }
-          scrollToHeroPhotos();
+          scrollToHeroTop();
         });
       }
 

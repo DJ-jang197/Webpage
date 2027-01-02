@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daniel Jang: Page Not Found</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('dj-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+      var match = location.pathname.match(/^(.*?)\/(home|about|experience|projects|contact)\/?$/i);
+      if (match) {
+        var prefix = (match[1] || '').replace(/^\/+/, '');
+        var base = location.origin + '/' + (prefix ? prefix + '/' : '');
+        try {
+          sessionStorage.setItem('dj-route', match[2].toLowerCase());
+        } catch (e) {}
+        location.replace(base);
+      }
+    })();
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      background: #F5F7FA;
+      color: #0F172A;
+      font-family: "Space Grotesk", sans-serif;
+      text-align: center;
+      padding: 1.5rem;
+    }
+    html.dark, html.dark body {
+      background: #0B0E14;
+      color: #F1F5F9;
+    }
+    a {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 0.375rem;
+      background: #B43B09;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    html.dark a {
+      background: #FB923C;
+      color: #0B0E14;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Page not found</h1>
+    <p>That route does not exist on this site.</p>
+    <a href="./">Back to portfolio</a>
+  </main>
+</body>
+</html>
